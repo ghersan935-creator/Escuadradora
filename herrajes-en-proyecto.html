@@ -1861,11 +1861,15 @@ function pinta(){$('#etapas').innerHTML='';const enJ=G.fase==='juego';$('#app').
 const msg=()=>G.msg?`<div class="msg ${G.msg[1]}">${G.msg[0]}</div>`:'';
 const visorA=t=>`<a href="${CATALOGO_DB.visor}" target="_blank" rel="noopener">${t}</a>`;
 
+/* nn: número de palabras del nombre de pila, para el nombre del archivo APELLIDOS_NOMBRE_Herrajes.pdf */
+function partes(){const w=(G.nombre||'').trim().split(/\s+/).filter(Boolean),k=G.nn!=null?G.nn:Math.min(w.length>3?2:1,w.length);return [w.slice(0,k).join(' '),w.slice(k).join(' ')]}
+function leeNombre(){const a=($('#nom').value||'').trim().replace(/\s+/g,' '),b=($('#ape').value||'').trim().replace(/\s+/g,' ');return {a,b,n:(a+' '+b).trim(),nn:a?a.split(' ').length:0}}
+function nomArchivo(){const f=t=>normal(t).replace(/[^A-Z0-9 -]/g,'').trim().replace(/ +/g,'_'),[a,b]=partes();return [f(b),f(a),'Herrajes'].filter(Boolean).join('_')+'.pdf'}
 function pInicio(){const c=centro();return `<h2>Herrajes en proyecto</h2>
 <div class="encargo"><p class="ins">Eres el técnico de la oficina de proyectos. Te llega un <b>mueble</b> (cocina, armario, vestidor o salón modular) con sus planos y sus datos, distinto para cada alumno y en cada intento. Tienes la <b>lista de herrajes</b> que lleva: para cada uno, búscalo en el ${visorA('catálogo en PDF de Häfele')} y escribe el <b>Nº de artículo</b>, la <b>cantidad</b> y la <b>unidad</b>.</p></div>
 <h3>Cómo se puntúa (como un examen)</h3>
 <p class="ins">En cada línea, el <b>Nº de artículo vale el 60 %</b>, la <b>cantidad el 30 %</b> y la <b>unidad el 10 %</b>; todas las líneas valen lo mismo. Pulsa «Comprobar» cuando quieras: lo que falla ya no puntúa, aunque después lo corrijas, así que <b>comprueba solo lo que tengas seguro</b>. La pista de una línea te dice en qué página del catálogo está, pero su Nº de artículo deja de puntuar. <b>Apto:</b> un 5 de nota y, además, encontrar tú solo (sin pista y sin fallo) al menos la mitad de los Nº de artículo.</p>
-<div class="caja"><label class="ayu" for="nom">Nombre y apellidos</label><div class="fila"><input class="txt" id="nom" autocomplete="off" style="flex:1" value="${esc(G.nombre)}"><button class="pri" data-a="empezar">Empezar un intento nuevo</button></div>
+<div class="caja"><div class="fila" style="align-items:flex-end"><div style="flex:1;min-width:160px"><label class="ayu" for="nom">Nombre</label><input class="txt" id="nom" autocomplete="off" maxlength="40" style="width:100%" value="${esc(partes()[0])}"></div><div style="flex:2;min-width:200px"><label class="ayu" for="ape">Apellidos</label><input class="txt" id="ape" autocomplete="off" maxlength="60" style="width:100%" value="${esc(partes()[1])}"></div><button class="pri" data-a="empezar">Empezar un intento nuevo</button></div>
 <div class="fila" style="margin-top:8px"><button class="sec" data-a="seguir">Seguir mi partida guardada</button><button class="sec" data-a="cargar">Cargar partida desde un archivo</button></div></div>
 ${msg()}
 <p class="ayu">Catálogo: ${visorA('Häfele · Herrajes para muebles · International 2020')} (visor de hafele.es). Todas las referencias del juego están comprobadas en ese catálogo.</p>
@@ -1924,12 +1928,12 @@ function autofill(){G.C.lineas.forEach(l=>{G.F.resp['l'+l.n]={ref:l.refs[0],cant
 /* ======================================================================
    GUARDADO DE PARTIDA (navegador + archivo firmado)
    ====================================================================== */
-async function partidaTxt(){const o={v:3,n:G.nombre,s:G.sem,z:G.vez,c:centro(),F:G.F,el:Date.now()-G.t0},j=JSON.stringify(o);return b64(j)+'.'+(await sha(SECRETO+'|partida|'+normal(o.n)+'|'+j)).slice(0,16)}
+async function partidaTxt(){const o={v:3,n:G.nombre,nn:G.nn,s:G.sem,z:G.vez,c:centro(),F:G.F,el:Date.now()-G.t0},j=JSON.stringify(o);return b64(j)+'.'+(await sha(SECRETO+'|partida|'+normal(o.n)+'|'+j)).slice(0,16)}
 let tAuto=0;function autoGuarda(){if(REV||!G||!G.nombre||!G.C)return;clearTimeout(tAuto);tAuto=setTimeout(async()=>{if(G.fase==='juego')ls.set(claveP(G.nombre),await partidaTxt());else if(G.fase==='fin')ls.del(claveP(G.nombre))},300)}
 async function guardaArchivo(){const t=await partidaTxt(),nom='Partida_herrajes_'+normal(G.nombre).toLowerCase().replace(/ /g,'_')+'.txt',blob=new Blob([t],{type:'text/plain'}),dl=await dlP;
   try{if(dl)await dl.save({filename:nom,data:blob});else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nom;a.click()}toast('Partida guardada en '+nom+'. Llévate el archivo para seguir en otro ordenador.')}catch(e){}}
 async function cargaPartida(txt){try{const [b,fi]=txt.trim().split('.'),j=d64(b),o=JSON.parse(j);if(o.v!==3||(await sha(SECRETO+'|partida|'+normal(o.n)+'|'+j)).slice(0,16)!==fi)throw 0;
-    REV=false;empieza(o.n,o.s,o.z);G.F=o.F;G.t0=Date.now()-o.el;pinta();toast('Partida recuperada.');return true}
+    REV=false;empieza(o.n,o.s,o.z);G.nn=o.nn;G.F=o.F;G.t0=Date.now()-o.el;pinta();toast('Partida recuperada.');return true}
   catch(e){G=nuevo();G.msg=['Eso no es una partida válida de esta versión del juego.','mal'];pinta();return false}}
 
 /* ======================================================================
@@ -1970,7 +1974,7 @@ function pagina2(cod){const [C,x]=lienzoBase();cabecera(x,`Hoja de pedido de ${G
     marca(l,'ref',795);tx(x,v.ref||'—',820,y,`600 18px ${FM}`);marca(l,'cant',985);tx(x,v.cant||'—',1010,y,`500 18px ${FM}`);marca(l,'ud',1075);tx(x,v.ud||'—',1100,y,`500 18px ${FB}`);tx(x,l.ff,1230,y,`500 17px ${FB}`,'#475569');
     if(!lineaOk(l))tx(x,`${l.refs.join(' / ')} · ${l.cant} ${l.ud}`,1634,y,`500 15px ${FM}`,'#94a3b8','right');y+=rh});
   tx(x,'✓ bien a la primera · P Nº de artículo encontrado con pista (no puntúa) · ✗ fallado o vacío (en gris, la solución).',50,1130,`500 17px ${FB}`,'#475569');pie(x,cod,2);return C}
-async function descargar(){const data=pdfDesde(G.cert.pags),nom='Herrajes_'+normal(G.nombre).toLowerCase().replace(/(^| )\w/g,c=>c.toUpperCase()).replace(/ /g,'_')+'.pdf',dl=await dlP;
+async function descargar(){const data=pdfDesde(G.cert.pags),nom=nomArchivo(),dl=await dlP;
   if(dl){try{await dl.save({filename:nom,data:new Blob([data],{type:'application/pdf'})});toast('Certificado guardado. Súbelo a la tarea de Classroom.')}catch(e){}}
   else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/pdf'}));a.download=nom;a.click();toast('Certificado guardado. Súbelo a la tarea de Classroom.')}}
 function pFin(){if(!G.cert)return `<h2>Preparando el certificado…</h2>`;const ap=G.cert.ap;
@@ -2018,8 +2022,8 @@ function pCentro(){const u=PFC?PFURL+'?centro='+encodeURIComponent(PFC):'';retur
    EVENTOS
    ====================================================================== */
 document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]');if(!el||el.disabled)return;const a=el.dataset.a,v=el.dataset.v;
-  if(a==='empezar'){const n=$('#nom').value;if(n.trim().split(/\s+/).length<2){G.msg=['Escribe tu nombre y al menos un apellido.','mal'];G.nombre=n;pinta();return}REV=false;empieza(n)}
-  else if(a==='seguir'){const n=($('#nom').value||'').trim();const t=n?ls.get(claveP(n)):null;if(t)cargaPartida(t);else{G.msg=['No hay ninguna partida guardada con ese nombre en este navegador. Puedes cargarla desde un archivo.','mal'];G.nombre=n;pinta()}}
+  if(a==='empezar'){const q=leeNombre();if(!normal(q.a)||!normal(q.b)){G.msg=['Escribe tu nombre y tus apellidos.','mal'];G.nombre=q.n;G.nn=q.nn;pinta();return}REV=false;empieza(q.n);G.nn=q.nn;autoGuarda()}
+  else if(a==='seguir'){const q=leeNombre(),n=q.n;const t=n?ls.get(claveP(n)):null;if(t)cargaPartida(t);else{G.msg=['No hay ninguna partida guardada con ese nombre en este navegador. Puedes cargarla desde un archivo.','mal'];G.nombre=n;G.nn=q.nn;pinta()}}
   else if(a==='cargar')$('#fpar').click();
   else if(a==='gguarda')guardaArchivo();
   else if(a==='lam'){G.lam=+v;G.vb=null;pintaVisor()}
@@ -2031,7 +2035,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]'
   else if(a==='entregar')entregar();
   else if(a==='autofill'&&REV)autofill();
   else if(a==='desc')descargar();
-  else if(a==='otra'){const n=G.nombre;G=nuevo();G.nombre=n;pinta()}
+  else if(a==='otra'){const n=G.nombre,k=G.nn;G=nuevo();G.nombre=n;G.nn=k;pinta()}
   else if(a==='prof'){G=nuevo();G.fase='prof';REV=false;pinta()}
   else if(a==='pfent')pfEntra();
   else if(!PFOK)return;
@@ -2045,7 +2049,7 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]'
 document.addEventListener('input',e=>{const t=e.target;if(!t.dataset||!t.dataset.c||G.fase!=='juego')return;const id=t.dataset.id,c=t.dataset.c,F=G.F;
   F.resp[id]=F.resp[id]||{};F.resp[id][c]=t.value;const k=id+':'+c;if(F.est[k]!==undefined){F.est[k]=undefined;t.classList.remove('cok','cmal')}autoGuarda()});
 document.addEventListener('change',e=>{const t=e.target;if(t.tagName==='SELECT'&&t.dataset.c==='ud'&&G.fase==='juego'){const F=G.F;F.resp[t.dataset.id]=F.resp[t.dataset.id]||{};F.resp[t.dataset.id].ud=t.value;const k=t.dataset.id+':ud';if(F.est[k]!==undefined){F.est[k]=undefined;t.classList.remove('cok','cmal')}autoGuarda()}});
-document.addEventListener('keydown',e=>{const t=e.target;if(e.key!=='Enter')return;if(t.id==='pfk')pfEntra();if(t.id==='nom'){const b=$('[data-a="empezar"]');if(b)b.click()}});
+document.addEventListener('keydown',e=>{const t=e.target;if(e.key!=='Enter')return;if(t.id==='pfk')pfEntra();if(t.id==='nom'||t.id==='ape'){const b=$('[data-a="empezar"]');if(b)b.click()}});
 $('#fpar').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(f)cargaPartida(await f.text())});
 document.addEventListener('focusin',e=>{const it=e.target.closest&&e.target.closest('.item[data-id^="l"]');if(it&&G.fase==='juego'&&G.zAct!==it.dataset.id){const l=G.C.lineas.find(l=>'l'+l.n===it.dataset.id);if(!l)return;G.zAct=it.dataset.id;if(l.lam&&G.lam!==l.lam-1){G.lam=l.lam-1;G.vb=null;pintaVisor()}else marcasZonas();$$('.item').forEach(x=>x.classList.toggle('act',x.dataset.id===G.zAct))}});
 G=nuevo();pinta();
