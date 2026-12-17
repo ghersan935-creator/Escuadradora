@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Acabados de la madera: tres encargos, del lijado al pulido</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* Misma familia visual que «Del plano al corte» y «Del árbol al mueble». */
+:root{
+  color-scheme:dark;
+  --bg:#1C2B28; --panel:#26383A; --panel2:#30464A; --ink:#EEF3EC; --ink2:#AFC0B9; --line:#47605F;
+  --am:#F2C230; --ro:#EE6049; --ve:#63D192; --az:#8DB6FF;
+  --f-disp:"Barlow Condensed","Arial Narrow",sans-serif; --f-body:"Barlow","Segoe UI",system-ui,sans-serif; --f-num:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 var(--f-body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:10px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+select{background:#101A18;border:1px solid var(--line);padding:5px 6px;max-width:100%}
+:focus-visible{outline:2px solid var(--am);outline-offset:1px}
+#app{height:100%;display:grid;grid-template-columns:minmax(0,58fr) minmax(0,42fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"top top" "vis der";gap:10px}
+#app.ancho{grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "der"}
+#app.ancho #vis{display:none}
+header{grid-area:top;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}
+h1{margin:0;font:700 26px/1 var(--f-disp);letter-spacing:.01em}
+h1 small{display:block;font:500 12px/1.2 var(--f-body);letter-spacing:0;opacity:.8;margin-top:3px}
+#etapas{display:flex;gap:3px;flex:1 1 auto;min-width:0;overflow-x:auto}
+#etapas span{padding:3px 9px;font:600 15px var(--f-disp);letter-spacing:.03em;color:var(--ink2);white-space:nowrap;border-bottom:2px solid var(--line)}
+#etapas span.hecho{color:var(--ve);border-color:var(--ve)}
+#etapas span.ya{color:var(--ink);border-color:var(--am)}
+.nota{display:flex;align-items:baseline;gap:7px;margin-left:auto;color:var(--ink2);font-size:13px}
+.nota b{font:600 22px var(--f-num);color:var(--ink)}
+#vis{grid-area:vis;background:var(--panel);border:1px solid var(--line);min-height:0;display:flex;flex-direction:column;overflow:hidden}
+#vtabs{display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:5px 6px;border-bottom:1px solid var(--line);min-height:38px}
+#vtabs .tit{font:600 16px var(--f-disp);letter-spacing:.03em;color:var(--ink2)}
+#vtabs .zoom{margin-left:auto;display:flex;gap:3px}
+#vtabs button{border:1px solid var(--line);background:var(--panel2);padding:3px 9px;font:600 15px var(--f-disp);min-width:32px}
+#hoja{background:#8C9792;flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;padding:2px;touch-action:none;overflow:hidden;position:relative}
+#hoja.tres{background:#E9E5DA;padding:0}
+#hoja.html{background:#E9E5DA;align-items:flex-start;overflow:auto;touch-action:auto;padding:12px}
+#hoja svg{display:block;width:100%;height:100%;max-height:100%;user-select:none;-webkit-user-select:none}
+#der{grid-area:der;background:var(--panel);border:1px solid var(--line);overflow:auto;min-height:0;padding:12px 14px 14px;min-width:0}
+h2{margin:0 0 6px;font:700 26px/1.1 var(--f-disp);text-wrap:balance}
+p.ins{margin:0 0 10px;color:var(--ink2)}
+p.ins b{color:var(--ink)}
+.enun{font-size:17px;line-height:1.45;margin:0 0 12px}
+.enun b{color:var(--am)}
+.msg{margin:0 0 10px;padding:8px 11px;border:1px solid var(--line);background:#101A18;font-weight:500}
+.msg.mal{border-color:var(--ro);color:#FFD4CB}
+.msg.bien{border-color:var(--ve);color:#CFF3DE}
+.pri{border:0;background:var(--am);color:#1C2B28;font-weight:600;padding:9px 16px}
+.pri:disabled{opacity:.42;cursor:not-allowed}
+.sec{border:1px solid var(--line);background:var(--panel2);padding:7px 12px;font-weight:500}
+.sec:disabled{opacity:.42;cursor:not-allowed}
+.fila{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+input.txt{width:100%;max-width:360px;padding:8px 9px;background:#101A18;border:1px solid var(--line);margin:0 0 10px;display:block}
+label.et{display:block;margin:0 0 3px;font-size:13px;color:var(--ink2)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{font:600 14px var(--f-disp);letter-spacing:.03em;text-align:left;color:var(--ink2);padding:3px 5px;border-bottom:1px solid var(--line)}
+td{padding:3px 5px;border-bottom:1px solid rgba(71,96,95,.55);vertical-align:top}
+.n{text-align:right;font-family:var(--f-num);font-variant-numeric:tabular-nums}
+.banda{background:var(--panel2);padding:3px 6px;font:600 15px var(--f-disp);letter-spacing:.04em;margin-top:10px}
+.cert{display:block;width:100%;max-width:1150px;border:1px solid var(--line);margin:0 0 8px}
+.cod{display:block;font:600 14px var(--f-num);margin-bottom:8px;word-break:break-all}
+.res2{font-weight:600;margin:10px 0}
+.ayu{font-size:13px;color:var(--ink2);margin:6px 0}
+.fant{position:fixed;left:0;top:0;z-index:50;pointer-events:none;background:var(--am);color:#1C2B28;font-weight:600;padding:5px 10px;box-shadow:0 3px 10px rgba(0,0,0,.4)}
+.por{border:1px solid var(--am);background:#101A18;padding:10px 12px;margin:0 0 10px;line-height:1.42;position:relative}
+.por b.t{color:var(--am);font:600 16px var(--f-disp);letter-spacing:.04em;text-transform:uppercase;margin-right:6px}
+.por.grande{font-size:17px;padding:14px 40px 14px 16px}
+.por .x{position:absolute;right:6px;top:6px;border:1px solid var(--line);background:var(--panel2);width:30px;height:30px;font-size:18px;line-height:1;padding:0}
+.ops{display:grid;gap:6px;margin:0 0 10px}
+.op{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:1px solid var(--line);background:var(--panel2);padding:9px 11px;font-size:15.5px}
+.op:hover{border-color:var(--am)}
+.op i{flex:0 0 24px;height:24px;border:1px solid var(--ink2);font:600 14px/22px var(--f-num);font-style:normal;text-align:center;color:var(--am)}
+.op.mal{border-color:var(--ro);background:#3a201b;color:#FFD4CB}
+.op.bien{border-color:var(--ve);background:#16302A;color:#CFF3DE}
+.op:disabled{cursor:default}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.chip{border:2px solid var(--line);background:var(--panel2);padding:6px 12px;font:600 16px var(--f-disp);letter-spacing:.03em;touch-action:none;user-select:none}
+.chip.sel{border-color:var(--am);background:#3b4a2a}
+.chip.ok{border-color:var(--ve);color:var(--ve);background:#16302A;cursor:default}
+.campo{display:grid;grid-template-columns:minmax(0,1fr) 120px 40px;gap:8px;align-items:center;margin:0 0 8px}
+.campo label{font-size:15px}
+.campo input{width:100%;padding:7px 8px;background:#101A18;border:1px solid var(--line);text-align:right;font:500 16px var(--f-num)}
+.campo input.ok{border-color:var(--ve);color:var(--ve);background:#16302A}
+.campo input.mal{border-color:var(--ro);color:#FFD4CB;background:#3a201b}
+.campo.ancho{grid-template-columns:minmax(0,1fr)}
+.campo.ancho input{text-align:left}
+.campo span{color:var(--ink2);font-size:14px}
+.sel2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:8px;align-items:center;margin:0 0 7px}
+.sel2 select.ok{border-color:var(--ve);color:var(--ve);background:#16302A}
+.sel2 select.mal,.enc select.mal{border-color:var(--ro);color:#FFD4CB;background:#3a201b}
+.enc select.ok{border-color:var(--ve);color:var(--ve);background:#16302A}
+.ord{display:grid;gap:5px;margin:0 0 10px}
+.ord div{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--panel2);padding:5px 8px;font-size:16px}
+.ord div b{font:600 15px var(--f-num);color:var(--am);width:22px}
+.ord div span{flex:1}
+.ord button{border:1px solid var(--line);background:#101A18;width:34px;height:30px;padding:0}
+.enc{width:100%}
+.enc td{padding:5px 4px}
+.enc select{width:100%;font-size:14px}
+.enc .pz{font-weight:600}
+.enc .cond{display:block;font-size:13px;color:var(--ink2);font-weight:400}
+.etqE{display:inline-block;margin:0 8px 6px 0;padding:3px 10px;border-radius:12px;background:var(--am);color:#1B1408;font-weight:700;font-size:15px}
+.nc{display:inline-block;min-width:22px;height:22px;border-radius:11px;background:var(--ink);color:#1C2B28;text-align:center;font:600 13px/22px var(--f-num);padding:0 4px;margin-right:4px}
+.paso{font:500 13px var(--f-num);color:var(--ink2);margin:0 0 4px}
+.ficha{background:#fff;color:#17201C;border:1px solid #B9C2BD;max-width:760px;width:100%;margin:0 auto;font-size:15px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.ficha .fc{background:#1C2B28;color:#fff;padding:10px 14px;font:700 24px var(--f-disp)}
+.ficha .fc small{display:block;font:500 14px var(--f-body);opacity:.85}
+.ficha table{font-size:14.5px}
+.ficha td{border-bottom:1px solid #E2E5E1;padding:5px 12px}
+.ficha td:first-child{color:#55615B;width:38%;font-weight:600}
+.ficha .tapado{background:#D8DDD9;color:#55615B;padding:1px 8px;font-style:italic}
+.anexo{background:#fff;color:#17201C;width:100%;font-size:13.5px}
+.anexo th{color:#55615B;border-bottom:1px solid #B9C2BD;font-size:13.5px}
+.anexo td{border-bottom:1px solid #E2E5E1}
+#hoja .guiaE svg{width:auto;height:auto;display:inline-block;max-height:none}
+.guiaE{width:100%;box-sizing:border-box;background:#fff;color:#17201C;padding:12px 16px;max-width:760px;margin:0 auto;font-size:15.5px;line-height:1.45}
+.guiaE li{margin:0 0 6px}.guiaE li.si{background:#FFF1B8;outline:2px solid #C8891E;padding:2px 4px}
+.vf{display:flex;gap:6px;margin:0 0 10px}
+.vf .op{justify-content:center}
+.op.marc{border-color:var(--am);background:#3b4a2a}
+.op.marc i{background:var(--am);color:#1C2B28}
+.chip.malc{border-color:var(--ro);color:#FFD4CB;background:#3a201b}
+.sel2.largo{grid-template-columns:minmax(0,1fr)}
+.sel2.largo select{font-size:13px}
+#incsel{font-size:13.5px}
+@media (max-width:900px){
+  html,body{height:auto}
+  #app,#app.ancho{height:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:auto;grid-template-areas:"top" "vis" "der"}
+  #hoja{min-height:0;height:auto;aspect-ratio:10/7}
+  .enc tr:first-child{display:none}.enc,.enc tbody,.enc tr,.enc td{display:block;width:100%}.enc tr{border-bottom:1px solid var(--line);padding:6px 0}.enc td{border:0;padding:3px 0}.enc td[data-l]::before{content:attr(data-l);display:block;font-size:12px;color:var(--ink2)}
+  #hoja.html{height:auto;max-height:none;min-height:0}
+  .campo{grid-template-columns:minmax(0,1fr) 100px 34px}
+  .sel2{grid-template-columns:minmax(0,1fr)}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header><h1>Acabados de la madera<small>Autor: Gustavo Hernández Sánchez</small></h1><div id="etapas"></div><div class="nota">Nota <b id="nota">—</b></div></header>
+  <section id="vis"><div id="vtabs"></div><div id="hoja"></div></section>
+  <section id="der"></section><input type="file" id="fpar" accept=".txt,text/plain" hidden>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const VW=1000,VH=700;
+function RNG(s){let a=s>>>0;return ()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}}
+const ri=(r,a,b)=>a+Math.floor(r()*(b-a+1)),rf=(r,a,b)=>a+r()*(b-a),pick=(r,L)=>L[Math.floor(r()*L.length)];
+function baraja(r,L){const o=[...L];for(let i=o.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[o[i],o[j]]=[o[j],o[i]]}return o}
+const F=v=>Math.round(v*10)/10;
+const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const FONT="font-family=\"Barlow,Arial,sans-serif\"";
+const tx=(x,y,t,sz=22,an='middle',col='#17201C',w=600)=>`<text x="${F(x)}" y="${F(y)}" ${FONT} font-size="${sz}" font-weight="${w}" text-anchor="${an}" fill="${col}">${esc(t)}</text>`;
+const fondo=(c='#F4F1E8')=>`<rect x="0" y="0" width="${VW}" height="${VH}" fill="${c}"/>`;
+const svgDe=(cuerpo,extra='')=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${VW} ${VH}" ${extra}>${cuerpo}</svg>`;
+const tono=(hex,k)=>{const n=parseInt(hex.slice(1),16),c=[n>>16,n>>8&255,n&255].map(v=>Math.max(0,Math.min(255,Math.round(v*k))));return '#'+c.map(v=>v.toString(16).padStart(2,'0')).join('')};
+
+
+const normal=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').trim().toUpperCase().replace(/\s+/g,' ');
+function semilla(n){let h=2166136261;for(const c of normal(n)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+const rngDe=(nom,int,f)=>RNG(semilla(nom+'#'+int+'#'+f));
+const coma=(v,d=2)=>Number(v).toFixed(d).replace('.',',');
+const n1=v=>String(Math.round(v*100000)/100000).replace('.',',');
+function opsCon(r,ok,malas,n=4){const o=baraja(r,[ok,...baraja(r,malas.filter(m=>m!==ok)).slice(0,n-1)]);return {ops:o,sol:o.indexOf(ok)}}
+
+
+
+const T3={ok:false,R:null,vista:null,cache:{}};
+(function(){try{if(!window.THREE)return;const c=document.createElement('canvas');T3.ok=!!(c.getContext('webgl')||c.getContext('experimental-webgl'))}catch(e){}})();
+function t3R(){if(T3.R)return T3.R;const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(Math.min(2,window.devicePixelRatio||1));R.outputEncoding=THREE.sRGBEncoding;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.setClearColor(0xE9E5DA);T3.R=R;return R}
+const cnv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+function tex(c){const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t}
+const matT=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({map:tex(c),roughness:.72,metalness:0},o));
+const matC=(col,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:new THREE.Color(col).convertSRGBToLinear(),roughness:.7,metalness:0},o));
+
+
+function t3Montar(cont,cfg){const R=t3R(),S=new THREE.Scene(),C=new THREE.PerspectiveCamera(32,1,.05,400);
+ S.add(new THREE.HemisphereLight(0xFFF4E2,0x6E6458,.5));const L=new THREE.DirectionalLight(0xFFFFFF,1.0);L.position.set(6,12,8);L.castShadow=true;L.shadow.mapSize.set(2048,2048);const sc=cfg.sombra||8;Object.assign(L.shadow.camera,{left:-sc,right:sc,top:sc,bottom:-sc,near:.5,far:60});L.shadow.bias=-.0006;S.add(L);const L2=new THREE.DirectionalLight(0xFFF2E0,.25);L2.position.set(-8,4,-6);S.add(L2);
+ const cv=R.domElement;cont.innerHTML='';cont.appendChild(cv);cv.style.cssText='display:block;width:100%;height:100%;touch-action:none;cursor:grab';const capa=document.createElement('div');capa.style.cssText='position:absolute;inset:0;pointer-events:none;overflow:hidden';cont.appendChild(capa);const giro=document.createElement('div');giro.className='giro3d';giro.innerHTML=(matchMedia('(pointer:coarse)').matches?'👆 Desliza el dedo para girar la vista':'🖱️ Arrastra para girar · rueda para acercar · botón derecho o flechas del teclado para desplazarte');giro.style.cssText='position:absolute;left:10px;bottom:10px;pointer-events:none;background:rgba(23,32,28,.82);color:#fff;font:600 14px Inter,Arial,sans-serif;padding:6px 12px;border-radius:16px;transition:opacity .6s';cont.appendChild(giro);
+ const V={key:cfg.key,cv,S,C,cfg,cam:Object.assign({th:-.6,el:.45,d:12,t:new THREE.Vector3()},cfg.cam||{}),anim:[],sucio:true,vivo:true,capa};
+ V.cam.t=V.cam.t.clone();const T0=V.cam.t.clone();const mueve=(av,la)=>{const c=V.cam,t=c.t;t.x+=-Math.sin(c.th)*av+Math.cos(c.th)*la;t.z+=-Math.cos(c.th)*av-Math.sin(c.th)*la;const m=cfg.margen||6;t.x=Math.max(T0.x-m,Math.min(T0.x+m,t.x));t.z=Math.max(T0.z-m,Math.min(T0.z+m,t.z));V.sucio=true};
+ V.ctx=cfg.construir(S,V)||{};if(cfg.actualizar)cfg.actualizar(V.ctx,cfg,V);
+ const aplicaCam=()=>{const c=V.cam;C.position.set(c.t.x+c.d*Math.cos(c.el)*Math.sin(c.th),c.t.y+c.d*Math.sin(c.el),c.t.z+c.d*Math.cos(c.el)*Math.cos(c.th));C.lookAt(c.t)};
+ V.medir=()=>{const w=cont.clientWidth||600,h=cont.clientHeight||420;R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix();V.sucio=true};
+ V.ir=(p)=>{const c=V.cam,a={th:c.th,el:c.el,d:c.d},t0=performance.now();let dth=p.th-a.th;while(dth>Math.PI)dth-=2*Math.PI;while(dth<-Math.PI)dth+=2*Math.PI;V.anim.push(t=>{const k=Math.min(1,(t-t0)/650),e=1-Math.pow(1-k,3);c.th=a.th+dth*e;c.el=a.el+(p.el-a.el)*e;c.d=a.d+((p.d||a.d)-a.d)*e;c.t.lerp(p.t||T0,e*.3);if(k>=1)c.t.copy(p.t||T0);return k<1})};
+ V.etiquetas=()=>{if(!cfg.etiquetas){capa.innerHTML='';return}const L=cfg.etiquetas(V.ctx,V)||[],w=cv.clientWidth,h=cv.clientHeight,rc=new THREE.Raycaster();capa.innerHTML=L.map(e=>{let oc=false;if(e.obj){const dir=e.p.clone().sub(C.position),dist=dir.length();rc.set(C.position,dir.normalize());const hit=rc.intersectObjects(S.children,true).find(x=>x.object.visible&&!(x.object.material&&x.object.material.transparent));oc=hit&&hit.object!==e.obj&&hit.distance<dist-.02}const p=e.p.clone().project(C);if(p.z>1)return '';if(oc)e={...e,css:(e.css||'')+';opacity:.55;outline:2px dashed #fff'};const x=(p.x+1)/2*w,y=(1-p.y)/2*h;return `<div style="position:absolute;left:${x.toFixed(0)}px;top:${y.toFixed(0)}px;transform:translate(-50%,-50%);${e.css||''}">${e.h}</div>`}).join('')};
+ const bucle=t=>{if(!V.vivo)return;if(!cv.isConnected){V.parar();return}let mov=false;V.anim=V.anim.filter(f=>{mov=true;return f(t)});if(cfg.cada&&cfg.cada(V.ctx,t))mov=true;if(mov||V.sucio){aplicaCam();R.render(S,C);V.etiquetas();V.sucio=false}requestAnimationFrame(bucle)};
+ V.parar=()=>{V.vivo=false;try{ro.disconnect()}catch(e){}S.traverse(o=>{if(o.geometry)o.geometry.dispose();const m=o.material;(Array.isArray(m)?m:m?[m]:[]).forEach(x=>{if(x.map&&!x.map.compartida)x.map.dispose();x.dispose()})})};
+ V.update=d=>{for(const k in d)if(typeof d[k]!=='function'&&!['presets','cam','key'].includes(k))V.cfg[k]=d[k];if(cfg.actualizar)cfg.actualizar(V.ctx,d,V);V.sucio=true};
+ V.foto=(pre)=>{if(pre&&cfg.presets&&cfg.presets[pre]){const p=cfg.presets[pre];Object.assign(V.cam,{th:p.th,el:p.el,d:p.d||V.cam.d});V.anim=[]}aplicaCam();R.render(S,C);try{return cv.toDataURL('image/jpeg',.88)}catch(e){return null}};
+ /* ratón y dedo: arrastrar gira; rueda acerca; clic selecciona */
+ let arr=null;cv.addEventListener('contextmenu',e=>e.preventDefault());cv.addEventListener('pointerdown',e=>{arr={x:e.clientX,y:e.clientY,th:V.cam.th,el:V.cam.el,mov:false,pan:e.button===2||e.button===1||e.shiftKey,px:e.clientX,py:e.clientY};try{cv.setPointerCapture(e.pointerId)}catch(_){}cv.style.cursor='grabbing'});
+ cv.addEventListener('pointermove',e=>{if(!arr)return;const dx=e.clientX-arr.x,dy=e.clientY-arr.y;if(Math.hypot(dx,dy)>5){arr.mov=true;giro.style.opacity=.55}if(!arr.mov)return;if(arr.pan){const k=V.cam.d*.0016;mueve((e.clientY-arr.py)*k,-(e.clientX-arr.px)*k);arr.px=e.clientX;arr.py=e.clientY;return}V.cam.th=arr.th-dx*.008;V.cam.el=Math.max(-.2,Math.min(1.5,arr.el+dy*.006));V.sucio=true});
+ cv.addEventListener('pointerup',e=>{const a=arr;arr=null;cv.style.cursor='grab';if(!a||a.mov||!cfg.clic)return;const r=cv.getBoundingClientRect(),m=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),rc=new THREE.Raycaster();rc.setFromCamera(m,C);const hit=rc.intersectObjects(S.children,true)[0];cfg.clic(V.ctx,hit&&hit.object,V)});
+ cv.addEventListener('wheel',e=>{e.preventDefault();V.cam.d=Math.max(cfg.dmin||2,Math.min(cfg.dmax||40,V.cam.d*(e.deltaY<0?.88:1.13)));V.sucio=true},{passive:false});
+ const tecla=e=>{if(!V.vivo||!cv.isConnected){removeEventListener('keydown',tecla);return}if(/INPUT|SELECT|TEXTAREA/.test((e.target&&e.target.tagName)||''))return;const p=V.cam.d*.05,k={ArrowUp:[p,0],ArrowDown:[-p,0],ArrowLeft:[0,-p],ArrowRight:[0,p]}[e.key];if(k){e.preventDefault();mueve(k[0],k[1])}};addEventListener('keydown',tecla);
+ const ro=new ResizeObserver(()=>V.medir());ro.observe(cont);V.medir();requestAnimationFrame(bucle);return V}
+
+
+
+/* ====================================================================
+   DATOS DEL JUEGO · Acabados de la madera (Fabricación y Prototipos, 1.º GSDA)
+   Fuentes: presentación y documento de estudio «Acabados de la madera»
+   ==================================================================== */
+const TITULO='Acabados de la madera',SUBT='tres encargos, del lijado al pulido',SECRETO='IESVE-acabados-2026',JUEGO='acabados';
+const FASES=[['inicio','Inicio'],['cal','Calentamiento'],['prod','1 · Productos'],['prep','2 · Preparación'],['mezcla','3 · Mezcla'],['aplica','4 · Aplicación'],['laca','5 · Lacado'],['defec','6 · Defectos'],['fin','Certificado']];
+const ORDEN=['cal','prod','prep','mezcla','aplica','laca','defec'];
+const NUMC={prod:10,prep:7,mezcla:8,aplica:10,laca:8,defec:7},TOTC=50;
+const NOMF={prod:'Productos',prep:'Preparación',mezcla:'Mezcla y cantidades',aplica:'Aplicación',laca:'Lacado y alto brillo',defec:'Defectos'};
+const APART={prod:'apartados 3 y 4',prep:'apartado 2',mezcla:'apartado 6',aplica:'apartado 5',laca:'apartados 7 y 8',defec:'apartado 9'};
+const Q=(e,ok,no,p,x)=>({e,ok,no,p,x});
+const N=(e,c,p,x)=>({num:true,e,c,p,x});
+
+/* especies: color claro, color de veta y grupo */
+const ESP={pino:['Pino','#E3C08A','#B98542','con'],abeto:['Abeto','#EAD2A4','#C49A5C','con'],roble:['Roble','#C9A066','#8A6330','fro'],haya:['Haya','#DDB088','#B98358','fro'],fresno:['Fresno','#E0CDA2','#AE915C','fro'],nogal:['Nogal','#7D5233','#4A2C18','fro'],castano:['Castaño','#BD9058','#85592B','fro'],iroko:['Iroko','#A06C38','#6B431D','fro']};
+
+/* --- encargos con lasur --- */
+const ENC_A=[
+ {m:'Banco de porche',t:'banco',e:'pino',ext:1,c:'Estará fuera, bajo un porche. Se tiene que ver la veta y el dueño quiere repasarlo cada dos años sin tener que decaparlo.',s:[2.4,3.6]},
+ {m:'Contraventana de una casa',t:'puerta',e:'iroko',ext:1,c:'Le dan el sol y la lluvia. La madera tiene que poder transpirar y no se quiere una capa gruesa que se cuartee.',s:[2.8,4.0]},
+ {m:'Mesa de jardín',t:'mesa',e:'pino',ext:1,c:'Pasa todo el año en el jardín. Aspecto natural, a poro abierto, y mantenimiento sencillo.',s:[2.6,3.8]},
+ {m:'Estantería para el aula',t:'estanteria',e:'pino',ext:0,c:'La haréis en clase y se acabará en el taller, con brocha y rodillo. Veta vista, sin olor y sin productos inflamables.',s:[3.6,5.4]},
+ {m:'Mesilla con módulo de DM',t:'mesilla',e:'haya',ext:0,dm:1,col:'#F1EFE8',c:'Proyecto de clase para un dormitorio. El módulo de DM va en blanco y se acaba en el taller, con brocha y rodillo, sin productos inflamables.',s:[2.4,3.6]},
+ {m:'Perchero y banco de entrada',t:'banco',e:'abeto',ext:0,c:'Es un trabajo de aula para el pasillo del instituto. Lo acabaréis a brocha, sin cabina y con un producto que se limpie con agua.',s:[2.6,3.8]}];
+/* --- encargos transparentes de interior --- */
+const PB={pu:'Barniz de poliuretano de dos componentes',agua:'Barniz al agua para interior',aceite:'Aceite de cera dura',nitro:'Barniz nitrocelulósico',goma:'Goma laca a muñequilla',lasurE:'Lasur para exterior',laca:'Laca de color sobre fondo blanco',cera:'Cera en pasta, sin nada debajo',tinte:'Tinte al agua, sin nada encima'};
+const ENC_B=[
+ {m:'Mesa de bar',t:'mesa',e:'roble',ok:'pu',no:['cera','goma','nitro'],c:'La usarán todo el día, con vasos mojados, alcohol y limpieza diaria. Veta vista y la mayor resistencia posible. Se acabará en una empresa con cabina.',x:'El poliuretano de dos componentes es el que mejor aguanta golpes, líquidos y limpieza.',s:[2.2,3.4]},
+ {m:'Cómoda infantil',t:'comoda',e:'haya',ok:'agua',no:['nitro','cera','lasurE'],c:'Para el dormitorio de un niño. El cliente quiere que no huela, que la haya no amarillee y poder usarla pronto.',x:'El barniz al agua huele poco, no es inflamable y apenas cambia el color.',s:[3.2,4.6]},
+ {m:'Mesa rústica de salón',t:'mesa',e:'castano',ok:'aceite',no:['pu','laca','nitro'],c:'El dueño quiere tocar la madera, no una capa. Y quiere poder reparar un arañazo él mismo, sin lijar la mesa entera.',x:'El aceite entra en la madera, no forma capa y se repasa solo donde hace falta.',s:[2.2,3.2]},
+ {m:'Cómoda antigua restaurada',t:'comoda',e:'nogal',ok:'goma',no:['pu','lasurE','laca'],c:'Es un mueble del siglo XIX. Hay que devolverle su brillo original con la técnica de la época. Es una pieza de adorno.',x:'La goma laca a muñequilla es el acabado propio del mueble antiguo.',s:[2.8,4.0]},
+ {m:'Sobre de escritorio',t:'mesa',e:'fresno',ok:'pu',no:['cera','goma','tinte'],c:'Oficina con mucho roce de teclados y tazas de café. Satinado, con la veta vista y sin mantenimiento. Lo acabará una empresa con cabina.',x:'Mucho roce y nada de mantenimiento: hace falta una capa dura, el poliuretano.',s:[2.0,3.0]},
+ {m:'Estantería de una escuela infantil',t:'estanteria',e:'abeto',ok:'agua',no:['nitro','pu','lasurE'],c:'El centro pide un barniz transparente de interior que no sea inflamable y con las mínimas emisiones de vapores.',x:'De los transparentes de interior, el barniz al agua es el que menos vapores desprende.',s:[3.6,5.2]}];
+/* --- encargos lacados --- */
+const ENC_C=[
+ {m:'Frentes de cocina',t:'cocina',col:'#16181B',cn:'negro',br:'alto',c:'Cocina moderna de diseño, en negro y con efecto espejo.',s:[3.2,4.8]},
+ {m:'Aparador de diseño',t:'aparador',col:'#F4F4F1',cn:'blanco',br:'alto',c:'Salón moderno. Blanco, liso y brillante como un cristal.',s:[3.6,5.2]},
+ {m:'Consola de recibidor',t:'aparador',col:'#8E1B22',cn:'rojo',br:'alto',c:'Pieza única de diseño, en rojo y alto brillo, con las patas de haya lacadas.',s:[2.4,3.6]},
+ {m:'Vestidor',t:'estanteria',col:'#D9D5CB',cn:'gris claro',br:'mate',c:'Interior de vestidor en gris claro, mate, que no marque las huellas.',s:[5.2,7.6]},
+ {m:'Cómoda moderna',t:'comoda',col:'#4F7186',cn:'azul',br:'satinado',c:'Dormitorio juvenil. Azul satinado, fácil de limpiar.',s:[3.2,4.6]},
+ {m:'Mesillas a juego',t:'mesilla',col:'#5E7C62',cn:'verde',br:'satinado',c:'Dos mesillas en verde satinado, con las patas de tulipier lacadas.',s:[2.4,3.6]}];
+const BRN={mate:'mate',satinado:'satinado',alto:'alto brillo'};
+
+/* --- calentamiento: verdadero o falso --- */
+const VF=[['Cuanto más alto es el número de una lija, más fina es.',1,'Una de 320 es más fina que una de 120.'],['El barniz tapa los defectos del lijado.',0,'Al contrario: los resalta.'],['El tinte cambia el color, pero no protege la madera.',1,'Por eso se barniza encima.'],['El DM normalmente se laca o se pinta.',1,'No tiene veta que enseñar.'],['Un trapo con aceite se puede dejar arrugado en la papelera.',0,'Puede arder solo. Va al contenedor metálico con tapa.'],['El airless pulveriza con el aire de un compresor.',0,'Lo hace una bomba a mucha presión, sin aire.'],['La madera se lija a favor de la veta.',1,'A contraveta las rayas se ven mucho más.'],['El acabado mate enseña más los defectos que el alto brillo.',0,'Es al revés: el alto brillo los enseña todos.'],['Todos los lasures sirven para interior.',0,'Muchos son solo para exterior. Lo dice la ficha técnica.'],['Entre mano y mano se suele lijar suave.',1,'Quita el repelo y da agarre a la siguiente.']];
+
+/* --- fase 1 --- */
+const FUN=[['Cambia el color y deja ver la veta, pero no protege','Tinte'],['Rellena el poro, agarra y se lija bien, pero no resiste solo','Fondo o tapaporos'],['Se mezcla con un catalizador y caduca en unas horas','Poliuretano de dos componentes'],['Entra en la madera, no forma capa y se retira lo que sobra','Aceite'],['Tapa la veta por completo','Laca de color'],['Resina disuelta en alcohol que se da con muñequilla','Goma laca'],['Entra en la madera, la deja transpirar y nació para exterior','Lasur'],['Seca muy rápido y se retoca bien, pero amarillea y es muy inflamable','Barniz nitrocelulósico'],['Aísla el DM o una madera grasa antes del fondo','Imprimación']];
+const BANCO_COLOR=[
+ Q('Un cliente quiere una mesa de pino <b>en tono nogal, con la veta vista</b>. ¿Cómo lo haces?','Tinte nogal como primera mano y barniz encima',['Barniz incoloro primero y tinte nogal por encima','Laca marrón sobre fondo blanco','Tinte nogal en dos manos y nada más'],'El color de la madera se da al principio y siempre se protege después.','El tinte va sobre la madera lijada, porque tiene que entrar en ella. Después se barniza, porque el tinte no protege.'),
+ Q('¿Dónde compruebas si el <b>tono de un tinte</b> es el que pide el cliente?','En un retal de la misma madera, lijado igual y barnizado',['En la carta de colores del fabricante','En una esquina de la propia pieza, sin barnizar, en húmedo','En un retal de cualquier madera, ya seco'],'Piensa en todo lo que cambia el color: la madera, el lijado y lo que va encima.','El tono cambia con la madera, con el lijado y con el barniz. La prueba tiene que llevar las tres cosas.'),
+ Q('Al teñir aparece una <b>mancha clara junto a una unión</b>. ¿Por qué?','Quedaron restos de cola y el tinte no entra',['El tinte estaba demasiado concentrado en esa zona','La madera estaba demasiado seca','Se tiñó a favor de la veta'],'¿Qué se usa al montar que cierra el poro?','La cola cierra el poro y no deja entrar el tinte. Se limpia al montar, no después.'),
+ Q('El módulo de una mesilla es de <b>DM</b> y las patas son de <b>haya</b>. ¿Qué es lo habitual?','Lacar el DM y barnizar la haya',['Barnizar el DM y la haya con el mismo barniz','Teñir el DM y encerar la haya','Dar lasur incoloro al DM y laca a la haya'],'El DM no tiene veta que enseñar; la madera sí.','La regla general: la madera se barniza y el DM se laca o se pinta.')];
+const BANCO_CAPAS=[
+ Q('¿Para qué sirve el <b>fondo</b> o tapaporos?','Para rellenar el poro y dar agarre al acabado',['Para dar el brillo definitivo','Para cambiar el color de la madera','Para proteger la madera por sí solo, sin más manos'],'Mira qué capa queda entre la madera y el acabado.','El fondo rellena, agarra y se lija bien. La resistencia y el brillo los da el acabado.'),
+ Q('¿Qué capa decide el <b>brillo y la resistencia</b> del mueble?','El acabado',['La imprimación','El tinte','El fondo'],'Es la que tocas y la que se roza.','El acabado es la capa que queda a la vista y la que sufre el uso.'),
+ Q('¿Cuál es el reparto <b>más habitual</b> de manos en un barnizado?','Dos de fondo, lijadas, y una de acabado',['Una de acabado, lijada, y dos de fondo encima','Tres de acabado sin lijar','Una de tinte y una de fondo'],'El acabado va siempre el último.','Dos manos de fondo, con su lijado, dejan la base lista para una buena mano de acabado.')];
+const BANCO_PORO=[
+ Q('Un cliente quiere un roble <b>a poro abierto</b>. ¿Qué significa?','Que se nota el hueco del poro, con poco fondo',['Que el poro se rellena hasta quedar liso','Que no se da ningún producto','Que se lija a contraveta para que el poro se abra'],'Piensa en el tacto: ¿liso como un cristal o natural?','A poro abierto se dan pocas manos y finas, y el relieve del poro se conserva.'),
+ Q('¿Qué acabado exige <b>siempre</b> el poro cerrado?','El alto brillo',['El mate','El aceitado natural','El lasur'],'¿En cuál se vería cualquier huequecito?','En alto brillo, un poro sin rellenar se ve como un agujero en un espejo.'),
+ Q('El cliente dice que en su mesa negra <b>se ven todas las huellas</b>. ¿Qué brillo le habría ido mejor?','Mate',['Alto brillo','Semibrillo','Cualquiera: el brillo no influye'],'Cuanto más refleja, más enseña.','El mate dispersa la luz y disimula huellas y pequeños defectos.')];
+const BANCO_BARNIZ=[
+ Q('¿Qué barniz es <b>más fácil de reparar</b>, aunque resista poco?','El nitrocelulósico',['El poliuretano de dos componentes','El de secado ultravioleta','El poliéster'],'Es el que seca solo por evaporación del disolvente.','Al secar por evaporación, la mano nueva funde con la vieja y el retoque no se nota.'),
+ Q('¿Qué barniz <b>empeora más si hace frío</b> en el taller?','El barniz al agua',['El de secado ultravioleta','El nitrocelulósico','La goma laca'],'¿Cuál tiene que evaporar agua?','El agua tarda en evaporarse con frío. Muchas fichas piden 15 ºC como mínimo.'),
+ Q('¿Qué ocurre si a un poliuretano le echas <b>demasiado catalizador</b>?','Queda quebradizo y la mano siguiente no agarra',['Seca más despacio y queda blando','Queda algo más mate, pero sin ningún otro cambio','Nada: lo que sobra se evapora'],'Reacciona de más.','Poco catalizador deja la capa blanda; demasiado, quebradiza y sin agarre para la siguiente.'),
+ Q('¿Dónde encontrarás el <b>secado por luz ultravioleta</b>?','En fábricas de tableros y suelos, en serie',['En un taller pequeño, con brocha','En talleres de restauración de muebles antiguos','En obra, para puertas ya colocadas'],'Necesita una línea con lámparas.','Se endurece en segundos bajo lámparas: solo compensa en producción en serie.'),
+ Q('¿Qué producto es más propenso a quedar con un <b>velo blanquecino</b> si el aire está muy húmedo?','El nitrocelulósico',['El poliéster','El de secado ultravioleta','El aceite'],'Seca tan rápido que enfría la superficie.','El disolvente se evapora muy deprisa, enfría la superficie y la humedad del aire se condensa en el barniz.')];
+
+/* --- fase 2 --- */
+const PREP_ORD=[['Reparar golpes y grietas con masilla',1],['Lijar con el grano grueso de la serie',2],['Lijar con el grano fino de la serie',3],['Aspirar el polvo y pasar un paño atrapapolvo',4],['Dar la primera mano',5]];
+const TINTE_ORD=[['Probar el tinte en un retal con su barniz',1],['Lijar toda la pieza por igual y quitar el polvo',2],['Dar el tinte a favor de la veta y secar el exceso',3],['Dejar secar el tinte por completo',4],['Dar el fondo y lijarlo suave',5],['Dar la mano de acabado',6]];
+const BANCO_PREP=[
+ Q('Después de la primera mano de lasur al agua, la madera <b>pincha al tocarla</b>. ¿Qué haces?','Dejar secar, lijar suave y dar otra mano',['Dar otra mano más cargada enseguida para taparlo','Decapar y empezar de nuevo','Frotar con un trapo mojado'],'Es el repelo: fibras levantadas que se han quedado tiesas.','El agua hincha las fibras. Un lijado suave entre manos las corta y la siguiente ya queda lisa.'),
+ Q('¿Cómo puedes <b>adelantarte al repelo</b> antes de barnizar?','Humedecer la madera, dejar secar y lijar',['Lijar a contraveta con grano grueso','Dar la primera mano muy cargada','Calentar la pieza con una pistola de calor'],'Haz que las fibras se levanten antes, no después.','Si el repelo sale y se lija antes, la primera mano ya no lo levanta tanto.'),
+ Q('Mides la humedad de un tablero macizo y marca un <b>{h} %</b>. ¿Lo barnizas?','No: se espera a que baje del 14 %',['Sí, con una mano más gruesa','Sí, si el barniz es de poliuretano','No: tiene que bajar del 3 %'],'La madera para barnizar está entre el 8 y el 14 %.','Con la madera húmeda el barniz no agarra y acaba despegándose o velándose.'),
+ Q('¿Qué pasa si saltas <b>del grano 80 al 240</b>?','Quedan las rayas del 80 y se verán al barnizar',['Nada, solo se tarda menos','La madera se cierra y absorbe mucho menos producto','Se levanta la chapa'],'Cada grano solo borra las rayas del anterior.','El 240 es demasiado fino para borrar rayas de 80. Con tinte, se notan todavía más.'),
+ Q('¿Cómo <b>descubres las rayas</b> antes de barnizar?','Con una luz rasante, mirando a contraluz',['Con la luz del techo, de frente','Pasando la mano con un guante, muy despacio','Midiendo el espesor de la pieza'],'La sombra de la raya es lo que la delata.','La luz de lado marca la sombra de cada raya. De frente no se ven.'),
+ Q('Vas a lijar un tablero <b>rechapado</b>. ¿Qué cuidado especial tiene?','Lijar poco y con grano fino: la chapa se traspasa',['Empezar con grano 60 para abrir bien el poro de la chapa','Lijar siempre a contraveta','Mojar la chapa y lijar enseguida'],'La capa de madera mide unas décimas de milímetro.','La chapa es finísima. Si la traspasas, aparece el tablero y no tiene arreglo.'),
+ Q('¿Con qué <b>quitas el polvo</b> del lijado antes de barnizar?','Con aspirador y un paño atrapapolvo',['Con la mano, frotando','Con un trapo con aceite','Con un trapo empapado en agua caliente'],'Que no deje grasa ni levante el repelo.','El aspirador saca el polvo del poro y el paño recoge el resto. Las manos dejan grasa.'),
+ Q('¿Cuándo se <b>lija la masilla</b>?','Cuando está seca, hasta dejarla a ras',['Recién puesta, para extenderla','Después de dar la mano de acabado, en seco','No se lija: el barniz la nivela'],'Algunas masillas merman al secar.','Se deja secar, se comprueba que no ha mermado y se lija a ras con la madera.'),
+ Q('El entremanos de un mueble <b>mate, a poro abierto</b>, ¿con qué grano se lija?','240-280',['80-100','120-150','1200-1500'],'Solo hay que quitar el repelo y dar agarre.','Para mate o poro abierto basta con 240-280. Para un satinado fino se sube a 280-360.'),
+ Q('¿Por qué se lija <b>entre mano y mano</b>?','Para quitar el repelo y que la siguiente agarre',['Para adelgazar la capa al máximo y gastar menos','Para cerrar el poro de la madera','Para que seque antes'],'Dos motivos: uno se toca y el otro no se ve.','Se cortan las fibras levantadas y se hace un arañazo fino donde se sujeta la mano siguiente.'),
+ Q('Al lijar entre manos, ¿dónde hay que tener <b>más cuidado</b>?','En los cantos vivos y las esquinas',['En el centro de las caras','En la cara de abajo','En las zonas que se ven a contraluz'],'¿Dónde es más fina la capa?','En cantos y esquinas la capa es más fina y se traspasa con dos pasadas.')];
+
+/* --- fase 4 --- */
+const SISN={aero:'Pistola aerográfica convencional',hvlp:'Pistola de baja presión (HVLP)',airless:'Airless',airmix:'Airmix (mixta)'};
+const SISX={aero:'El compresor manda aire a bastante presión: mucha niebla y mucho rebote.',hvlp:'Mucho aire a baja presión: sale suave y al menos el 65 % llega a la pieza.',airless:'Una bomba empuja el producto a muchísima presión. No hay compresor ni aire en la boquilla.',airmix:'Una bomba empuja el producto y un poco de aire redondea el abanico.'};
+const SISP={aero:'Fíjate en dónde está el producto y en cuánta niebla rebota.',hvlp:'Producto en el vaso, manguera gruesa y poca niebla: aire abundante, pero a baja presión.',airless:'Busca el compresor. Si no hay, ¿quién empuja el producto?',airmix:'Aquí hay dos cosas empujando a la vez.'};
+const PARTESP=['Vaso','Boquilla de aire y pico','Gatillo','Mando del abanico','Mando del producto (aguja)','Mando del aire'];
+const SITUA=[
+ Q('Hay que dar <b>pintura espesa a 60 puertas lisas</b> en dos días. ¿Qué sistema te conviene?','Airless',['Brocha','Muñequilla','Pistola de vaso'],'Mucha superficie, producto espeso y prisa.','El airless es el más rápido, aspira directamente del bote y admite productos espesos.'),
+ Q('Acabado a <b>goma laca en un mueble antiguo</b>. ¿Con qué se aplica?','Muñequilla',['Rodillo de pelo corto','Airless','Cortina'],'Capas muy finas, frotando.','La muñequilla deja capas finísimas que se van puliendo con el propio movimiento.'),
+ Q('<b>Aceite de cera dura</b> en una mesa maciza, en un taller sin cabina. ¿Cómo lo aplicas?','Con trapo o brocha, y se retira lo que sobra',['Con rodillo, dejando una capa gruesa','Con airless, en dos pasadas','Con muñequilla, en veinte capas muy finas'],'El aceite tiene que entrar, no quedarse encima.','Se extiende, se espera de 20 a 30 minutos y se retira todo el exceso.'),
+ Q('Un taller pequeño laca <b>pocas piezas con buen acabado</b> y quiere gastar poco producto. ¿Qué pistola elige?','Pistola de baja presión (HVLP)',['Airless con boquilla grande','Pistola convencional a mucha presión','Robot en cabina'],'Buen acabado, poca niebla y pocas piezas.','La HVLP acaba fino y al menos el 65 % del producto llega a la pieza.'),
+ Q('Una carpintería barniza <b>ventanas en serie</b> y quiere rapidez sin perder finura. ¿Qué sistema es el más equilibrado?','Airmix (mixta)',['Pistola de vaso','Brocha','Muñequilla'],'Entre la finura de la aerográfica y la velocidad del airless.','El airmix combina bomba y un poco de aire: rápido y con un abanico suave.'),
+ Q('Una fábrica barniza <b>patas torneadas</b> por miles. ¿Qué sistema usa?','Inmersión',['Cortina de barniz','Rodillos','Brocha'],'Piezas redondas: ni la cortina ni el rodillo llegan a todas las caras.','Las patas se cuelgan, se sumergen y escurren: quedan cubiertas por todas partes.'),
+ Q('Una fábrica barniza <b>tableros planos</b> con una capa finísima y secado ultravioleta. ¿Con qué aplica?','Rodillos',['Inmersión','Pistola de vaso','Trapo'],'Superficie plana y capa muy fina. ','La máquina de rodillos deja una capa fina y regular en tableros planos.'),
+ Q('En el taller de clase vas a dar lasur a las <b>caras grandes de una estantería</b>. ¿Con qué?','Rodillo de pelo corto',['Muñequilla','Airless con boquilla grande','Pistola convencional'],'En clase se aplica a mano.','El rodillo reparte deprisa y por igual en caras grandes y planas.'),
+ Q('En clase toca dar lasur a <b>cantos y molduras</b>. ¿Con qué?','Brocha',['Rodillo ancho','Cortina','Muñequilla'],'El rodillo no entra en los rincones.','La brocha llega a cantos, molduras y rincones. Se dan primero; después, las caras.')];
+const BANCO_TEC=[
+ Q('¿A qué distancia se trabaja con la <b>pistola de vaso</b>?','15-25 cm',['3-5 cm','50-60 cm','80-100 cm'],'Muy cerca se descuelga; muy lejos llega seco.','Entre 15 y 25 cm, siempre la misma y con la pistola perpendicular.'),
+ Q('¿Cuánto se <b>solapan las pasadas</b> de la pistola?','La mitad de la pasada anterior',['Nada: una al lado de la otra','Solo el borde, alrededor de un centímetro','Toda la pasada, dos veces'],'Los bordes del abanico cargan menos que el centro.','Solapando la mitad, cada punto recibe lo mismo y no salen franjas.'),
+ Q('¿Cómo se mueve la pistola en una <b>pieza larga</b>?','Con todo el brazo, en paralelo a la pieza',['Girando la muñeca, en arco','En círculos pequeños','Parada en el centro y moviendo el abanico'],'La distancia tiene que ser la misma de punta a punta.','Si giras la muñeca, cargas el centro y dejas pobres los extremos.'),
+ Q('¿Cuándo se <b>aprieta el gatillo</b>?','Antes de entrar en la pieza, y se suelta al salir',['Cuando ya está en el centro','Justo en el borde de la pieza, con la pistola parada','Una vez, y no se suelta hasta acabar'],'La pistola tiene que ir ya en movimiento.','Si aprietas parado sobre la pieza, ese punto se carga y se descuelga.'),
+ Q('El abanico sale <b>estrecho y redondo</b> y lo quieres ancho. ¿Qué mando tocas?','El del abanico',['El del producto','El del vaso','El gatillo'],'Son tres mandos: abanico, producto y aire.','El mando del abanico lleva más o menos aire a los lados de la boquilla y abre el chorro.'),
+ Q('Con la pistola de vaso, ¿qué sale con el gatillo <b>a medias</b>?','Solo aire',['Solo producto','Aire y producto','Nada'],'El gatillo tiene dos tiempos.','El primer tiempo abre el aire; el segundo retira la aguja y deja pasar el producto.')];
+const BANCO_AIRLESS=[
+ Q('El chorro del airless te ha <b>alcanzado un dedo</b>. Parece un pinchazo y casi no duele. ¿Qué haces?','Ir al hospital de inmediato con la ficha del producto',['Lavarlo, poner una tirita y vigilarlo','Esperar al día siguiente por si se hincha o cambia de color','Apretar la herida y limpiar con disolvente'],'El producto ha entrado a más de 100 bar.','La inyección en la piel es una urgencia quirúrgica, aunque la herida parezca pequeña.'),
+ Q('¿Por qué se usa tanto el <b>airless</b>?','Es muy rápido y admite productos espesos',['Es el sistema que da el acabado más fino de todos','No necesita ninguna protección','Gasta menos en piezas pequeñas'],'Piensa en superficies grandes.','Aspira del bote, cubre mucho en poco tiempo y admite productos espesos.'),
+ Q('El airless deja <b>rayas cargadas en los bordes</b> del abanico. ¿Qué haces primero?','Subir un poco la presión',['Acercar la pistola a 10 cm','Echar más producto al bote','Girar la muñeca al pasar'],'El producto no se rompe bien en gotas.','Esas rayas indican falta de presión. Se sube poco a poco hasta que el abanico sale parejo.'),
+ Q('Con el tiempo, la misma boquilla airless <b>gasta más y hace un abanico más estrecho</b>. ¿Qué le pasa?','Está gastada y hay que cambiarla',['Está atascada y hay que pincharla','Está bien: es por el calor','Le falta aire del compresor'],'El roce del producto agranda el agujero.','Al gastarse, el agujero se abre y el abanico se estrecha.'),
+ Q('¿A qué distancia se trabaja con <b>airless</b>?','A unos 30 cm',['A unos 5 cm','A unos 80 cm','A más de 1 metro'],'La boquilla está numerada para una distancia concreta.','A unos 30 cm, perpendicular y solapando la mitad.')];
+const AIRL_ORD=[['Apagar el equipo',1],['Poner el seguro del gatillo',2],['Descargar la presión',3],['Desmontar la boquilla',4]];
+const LIMP_ORD=[['Desconectar la pistola del aire',1],['Vaciar el vaso en el bote de residuos',2],['Pasar el limpiador que corresponda',3],['Sacar la aguja y quitar la boquilla y el pico',4],['Cepillar sin metal y secar',5],['Engrasar la aguja y las roscas, y montar',6]];
+const BANCO_CAB=[
+ Q('¿Cuándo se <b>enciende la extracción</b> de la cabina?','Antes de abrir el bote',['Al terminar, para secar','Cuando empieza a oler','Solo con productos al agua'],'Los vapores salen en cuanto destapas.','La extracción tiene que estar funcionando antes de que haya vapores.'),
+ Q('¿Dónde te colocas en la <b>cabina</b>?','Con el aire limpio a tu espalda y la pieza delante',['Entre la pieza y los filtros','Detrás de los filtros','Da igual el sitio si llevas puesta la mascarilla adecuada'],'El aire va de limpio a sucio.','El aire te llega limpio, arrastra la niebla de la pieza y sale por los filtros.'),
+ Q('¿Qué <b>mascarilla</b> necesitas para pulverizar un barniz con disolvente?','Una con filtro para vapores orgánicos',['Una de papel para el polvo','Ninguna, si la extracción de la cabina funciona bien','Una quirúrgica doble'],'El papel para el polvo, no los gases.','Los vapores atraviesan el papel. Hace falta un filtro de tipo A, o el que indique la ficha de seguridad.'),
+ Q('¿Por qué <b>no se sumerge entera</b> la pistola para limpiarla?','El líquido entra en los conductos del aire',['El metal de la boquilla se oxida en pocos minutos','Se borra la numeración','Se afloja el gatillo'],'¿Por dónde saldría ese líquido en el próximo trabajo?','Queda dentro y sale en el siguiente trabajo, encima de la pieza.'),
+ Q('Para dar <b>lasur al agua</b>, ¿qué brocha eliges?','De cerda sintética',['De cerda natural','De alambre','De esponja metálica'],'La cerda natural absorbe agua.','La cerda natural se hincha con el agua y pierde la forma. La sintética, no.'),
+ Q('¿Qué <b>temperatura</b> es la más adecuada en la cabina?','18-22 ºC',['5-8 ºC','30-35 ºC','Por encima de 40 ºC'],'Ni frío ni calor.','Con frío no seca bien y con calor seca tan deprisa que no se estira.')];
+
+/* --- fase 5 --- */
+const LACA_ORD=[['Lijar el DM a 150 y quitar el polvo',1],['Sellar caras y cantos con imprimación',2],['Dar el fondo blanco',3],['Lijar el fondo a 280-360',4],['Dar la laca de color',5],['Dejar curar antes de montar o embalar',6]];
+const BRILLO_ORD=[['Sellar y dar fondo hasta tener un plano perfecto',1],['Lijar el fondo a 400 y después a 600',2],['Dar la laca en brillo',3],['Dejar curar 48 horas como mínimo',4],['Lijar la laca a 1200-1500',5],['Lijar a 2000',6],['Pulimento de corte con boina de lana',7],['Abrillantador con boina de espuma',8]];
+const PULI=[['Quitar motas y piel de naranja de la laca','Lija 1200-1500'],['Borrar las rayas del 1500','Lija 2000-3000'],['Quitar las últimas rayas de lija','Pulimento de corte con lana'],['Eliminar el velo y los círculos','Abrillantador con espuma'],['Preparar el fondo antes de la laca brillo','Lija 400-600']];
+const BANCO_LACA=[
+ Q('¿Qué soporte es el <b>habitual para lacar</b> mobiliario moderno?','DM',['Roble macizo','Aglomerado con melamina','Pino con nudos'],'Liso, sin veta y sin poro.','El DM es uniforme: no tiene veta ni poro que se marquen bajo la laca.'),
+ Q('Unas patas lacadas tienen que ser de <b>madera maciza</b>. ¿Cuál eliges?','Haya',['Roble','Pino','Fresno'],'Busca el poro más fino, sin resina.','La haya es dura y de poro muy fino. El tulipier también sirve, si no hace falta tanta dureza.'),
+ Q('¿Por qué se lacan piezas de <b>tulipier</b>?','Por su poro fino: se tapa con poco fondo',['Por su veta tan marcada','Porque no necesita lijado','Porque resiste muy bien el agua y la intemperie'],'Lo que importa es lo que no se ve bajo la laca.','Es ligera, fácil de trabajar y de poro fino.'),
+ Q('¿Por qué se evita el <b>roble</b> en un lacado liso?','Su poro grande se marca bajo la laca',['Es demasiado blando','La laca lo mancha de azul','Pesa demasiado para un mueble lacado'],'Pasa la uña por un roble sin barnizar.','Haría falta muchísimo fondo para tapar ese poro, y aun así suele acabar marcándose.'),
+ Q('En un frente de DM lacado, los <b>cantos salen ásperos y hundidos</b>. ¿Qué faltó?','Sellar bien los cantos antes del fondo',['Dar más brillo en la última mano','Lijar los cantos a 2000','Dar menos manos de laca en las caras'],'El canto del DM chupa mucho más que la cara.','El canto es poroso: se sella dos veces y se lija antes del fondo.'),
+ Q('¿Cuál de estos es el alto brillo de <b>brillo directo</b>?','El que sale brillante de la pistola y no se pule',['El que se pule con lana y espuma','El que se hace con cera','El que se da a brocha, se lija a 3000 y se encera'],'«Directo»: ¿de dónde?','Es el más rápido, pero enseña cualquier mota de polvo. Pide una cabina muy limpia.'),
+ Q('¿Qué ventaja tiene <b>pulir</b> la laca frente al brillo directo?','Elimina motas y piel de naranja',['No hace falta esperar a que cure','Gasta menos horas de trabajo','Permite saltarse el fondo'],'¿Qué se consigue al lijar la laca ya dada?','Al lijarla y pulirla queda plana como un espejo. A cambio, lleva más horas.'),
+ Q('Has dado la laca brillo esta tarde. El cliente tiene prisa. ¿Cuándo la <b>pules</b>?','Cuando haya curado: 48 horas o lo que diga la ficha',['En cuanto esté seca al tacto','A las dos horas, con poca presión y boina de espuma','Al día siguiente a primera hora'],'Seco al tacto no es lo mismo que curado.','Si pules antes, la laca se embota, se marca y pierde el brillo a los pocos días.'),
+ Q('¿Con qué grano se lija el fondo <b>justo antes</b> de la laca en alto brillo?','400-600',['120-150','180-220','2000-3000'],'Cualquier raya se verá.','Con 400 y después 600 el fondo queda sin rayas visibles y todavía da agarre.'),
+ Q('Un frente <b>negro</b> en alto brillo. ¿Qué conviene dar encima de la laca?','Una capa transparente',['Una mano de cera','Una mano de fondo','Nada: el negro no la admite'],'El negro enseña cada arañazo.','La capa transparente protege el color, da profundidad y es la que se pule.'),
+ Q('¿Dónde tienes que insistir <b>menos</b> al pulir?','En los cantos y aristas',['En el centro del panel','En las zonas mates','En las zonas con motas de polvo'],'¿Dónde es más fina la laca?','En las aristas la capa es muy fina y la boina la traspasa en segundos.'),
+ Q('¿Cómo se usa la <b>pulidora</b>?','A pocas vueltas, sin apretar y sin pararse',['A tope de vueltas y apretando','Parada en cada zona hasta que brille','En seco y con la boina usada de otro producto'],'El enemigo es el calor.','El calor ablanda y quema la laca. Por eso se mueve siempre y sin apretar.'),
+ Q('Pasas del pulimento de corte al abrillantador. ¿Qué haces <b>entre los dos</b>?','Limpiar la pieza y cambiar de boina',['Lijar otra vez a 1200','Mezclar los dos productos','Nada: se sigue con la misma boina cargada'],'El de corte lleva un abrasivo más grueso.','Si quedan restos del pulimento de corte, vuelven a rayar lo que ya estaba pulido.'),
+ Q('¿Por qué no debe entrar en la cabina un <b>abrillantador con silicona</b>?','La silicona provoca cráteres en la laca',['La silicona es muy inflamable y puede arder','Vuelve mate el barniz','Atasca la extracción'],'¿Qué defecto aparece cuando el producto se aparta de un punto?','Basta un resto mínimo de silicona para que la laca se aparte y deje cráteres.'),
+ Q('En un lacado <b>satinado</b>, ¿con qué grano lijas el fondo?','280-360',['80-100','1200-1500','60-80'],'Es un acabado fino, pero no un espejo.','Con 280-360 quedan rayas que la laca satinada cubre bien.')];
+
+/* --- fase 6 --- */
+const DEF={
+ descuelgue:['Descuelgue','Demasiado producto o pistola muy cerca','Dejar secar, lijar a ras y repetir con manos finas','El producto pesa más de lo que aguanta la capa y resbala.'],
+ naranja:['Piel de naranja','Producto muy espeso o pistola muy lejos','Lijar hasta dejarlo plano y repetir bien diluido','Las gotas llegan casi secas o demasiado espesas y no se estiran.'],
+ motas:['Motas de polvo','Cabina sucia o producto sin filtrar','Lijar fino, limpiar, filtrar y repetir','El polvo cae o viaja con el producto y se queda pegado.'],
+ crateres:['Cráteres','Grasa, silicona o aceite del compresor','Lijar, desengrasar, purgar el aire y repetir','El producto huye de la grasa y deja un agujero redondo.'],
+ burbujas:['Burbujas','Mano muy cargada o secado con mucho calor','Lijar y repetir con manos finas, sin forzar el secado','La superficie se seca antes y el disolvente que sale hace ampollas.'],
+ velo:['Velo blanquecino','Mucha humedad en el ambiente','Secar el ambiente y usar diluyente antivelo','La humedad se condensa y queda atrapada en el barniz.'],
+ adher:['Despegue en escamas','Grasa, madera húmeda o falta de lijado','Quitar hasta la madera y empezar de nuevo','La capa no tiene dónde sujetarse y salta.'],
+ rechup:['Rechupado','Faltó fondo o tiempo entre manos','Dar más fondo, con su secado y su lijado','El barniz sigue hundiéndose en el poro que no se llenó.'],
+ lija:['Marcas de lija','Salto de granos o lijado a contraveta','Volver atrás y lijar la serie completa','El barniz y el tinte resaltan las rayas que quedaron.']};
+const CASOS=[
+ Q('Las piezas de la mañana salieron perfectas. Las de la tarde, con la misma mezcla del poliuretano, quedan <b>rugosas y espesas</b>. ¿Qué ha pasado?','Se ha pasado la vida de la mezcla',['Faltaba catalizador','La madera estaba demasiado seca','El color era demasiado claro'],'La mezcla tiene reloj.','Desde que se mezcla empieza a reaccionar. Pasadas las horas de la ficha, se espesa y hay que desecharla.'),
+ Q('Aparecen cráteres <b>en todas las piezas desde mediodía</b>, con cualquier producto. ¿Dónde miras primero?','En los filtros y el agua del compresor',['En el grano de la lija','En la temperatura y la luz de la cabina','En el solape de las pasadas'],'Es común a todas las piezas y a todos los productos.','Si falla con todo, la grasa viene del aire: hay que purgar el calderín y revisar los filtros.'),
+ Q('Una mesa queda bien, pero <b>solo las caras verticales</b> tienen goterones. ¿Qué cambias?','Dar manos más finas en vertical',['Usar un diluyente más lento','Subir la temperatura de la cabina a 35 ºC','Lijar con grano más grueso'],'En horizontal el producto no resbala.','En vertical la capa aguanta menos. Se dan manos finas y se deja orear entre ellas.'),
+ Q('El lacado brillante está perfecto, salvo por <b>tres motas de polvo</b>. La laca ya ha curado. ¿Qué haces?','Lijar a 1500 y 2000, y pulir',['Decapar y lacar de nuevo','Dar una mano de mate encima','Rascar las motas con una cuchilla y encerar'],'En alto brillo casi todo tiene arreglo sin repetir.','Se aplana la zona con lija muy fina y se recupera el brillo con pulimento.'),
+ Q('El tinte queda precioso, pero al barnizar <b>se arrastra y mancha</b>. ¿Qué falló?','No se dejó secar el tinte del todo',['Se lijó demasiado fino','El barniz era mate','La madera tenía el poro muy abierto'],'¿Qué hay que hacer entre el tinte y la primera mano?','El barniz disuelve el tinte húmedo y lo mueve. Hay que respetar el secado de la ficha.'),
+ Q('A los dos meses, en una mesa de roble brillante <b>se marcan todos los poros</b>. ¿Qué faltó?','Rellenar bien el poro con fondo',['Dar tinte antes del fondo','Usar una lija más gruesa','Dar la última mano más brillante'],'El barniz se ha ido hundiendo.','Es un rechupado: faltó fondo, o tiempo entre manos, y el barniz siguió bajando.'),
+ Q('El barniz <b>salta al rozarlo con la uña</b>. Se dio sobre otro ya seco desde hacía un mes, sin tocarlo. ¿Qué faltó?','Lijar el barniz viejo para que agarrase',['Calentar la pieza antes','Dar una mano más gruesa','Usar un barniz más brillante que el viejo'],'Sobre una superficie lisa y dura no hay dónde sujetarse.','Cuando pasa mucho tiempo entre manos hay que matizar con lija fina.'),
+ Q('Día de lluvia, sin calefacción. El nitrocelulósico se queda <b>blanquecino</b>. ¿Qué haces?','Secar y templar el ambiente antes de seguir',['Dar otra mano enseguida','Añadir más tinte','Lijar a grano 80 y dejarlo así, en mate'],'El problema está en el aire.','Con el ambiente seco y templado, y un diluyente antivelo, el barniz recupera la transparencia.')];
+
+/* ====================================================================
+   DIBUJOS PLANOS (SVG de 1000 × 700), los mismos que usa el material de clase
+   ==================================================================== */
+const CO={oscuro:'#1F2A30',nar:'#C0692B',gris:'#8E9AA0',claro:'#E9EDEF',acero:'#B7C0C5',aceroO:'#7C888E',mad:'#D9AE74',madO:'#A9763E',prod:'#3E7CB1',rojo:'#B8402F',verde:'#2E8B57'};
+const R_=(x,y,w,h,f,o='')=>`<rect x="${F(x)}" y="${F(y)}" width="${F(w)}" height="${F(h)}" fill="${f}" ${o}/>`;
+const P_=(d,f='none',o='')=>`<path d="${d}" fill="${f}" ${o}/>`;
+const C_=(x,y,r,f,o='')=>`<circle cx="${F(x)}" cy="${F(y)}" r="${F(r)}" fill="${f}" ${o}/>`;
+const E_=(x,y,a,b,f,o='')=>`<ellipse cx="${F(x)}" cy="${F(y)}" rx="${F(a)}" ry="${F(b)}" fill="${f}" ${o}/>`;
+const L_=(x1,y1,x2,y2,c,w=3,o='')=>`<line x1="${F(x1)}" y1="${F(y1)}" x2="${F(x2)}" y2="${F(y2)}" stroke="${c}" stroke-width="${w}" ${o}/>`;
+const num_=(x,y,n,r=22)=>C_(x,y,r,CO.nar)+tx(x,y+8,n,24,'middle','#fff',700);
+const flecha=(x1,y1,x2,y2,c=CO.oscuro,w=4)=>{const a=Math.atan2(y2-y1,x2-x1),k=w*3.4;return L_(x1,y1,x2-Math.cos(a)*k*.8,y2-Math.sin(a)*k*.8,c,w)+P_(`M${F(x2)} ${F(y2)}L${F(x2-k*Math.cos(a-.42))} ${F(y2-k*Math.sin(a-.42))}L${F(x2-k*Math.cos(a+.42))} ${F(y2-k*Math.sin(a+.42))}Z`,c)};
+let _id=0;const nid=()=>'g'+(++_id);
+const vetaS=(x,y,w,h,s=3,cl=CO.mad,os=CO.madO,n=16)=>{const r=RNG(s),i=nid();let o=`<clipPath id="${i}"><rect x="${F(x)}" y="${F(y)}" width="${F(w)}" height="${F(h)}"/></clipPath><g clip-path="url(#${i})">`+R_(x,y,w,h,cl);for(let k=0;k<n;k++){const yy=y+(k+r())*h/n,a=rf(r,-.35,.35)*h/n*2;o+=P_(`M${F(x)} ${F(yy)}C${F(x+w*.3)} ${F(yy+a)} ${F(x+w*.7)} ${F(yy-a)} ${F(x+w)} ${F(yy+a*.5)}`,'none',`stroke="${os}" stroke-opacity="${F(rf(r,.2,.6))}" stroke-width="${F(rf(r,1,3))}"`)}return o+'</g>'};
+const niebla=(x,y,x2,h1,h2,c,s=5,n=170)=>{const r=RNG(s),i=nid(),d=x2-x;let o=`<linearGradient id="${i}"><stop offset="0" stop-color="${c}" stop-opacity=".55"/><stop offset="1" stop-color="${c}" stop-opacity=".16"/></linearGradient>`+P_(`M${x} ${y-h1}L${x2} ${y-h2}L${x2} ${y+h2}L${x} ${y+h1}Z`,`url(#${i})`);for(let k=0;k<n;k++){const t=Math.sqrt(r()),hh=h1+(h2-h1)*t;o+=C_(x+d*t,y+rf(r,-hh,hh),rf(r,1.2,3),c,'fill-opacity=".7"')}return o};
+
+const DIB={
+/* sección de las capas: poro abierto o cerrado */
+capas(o={}){const ab=o.poro==='abierto',X=90,W=820,Y=330;let s=fondo('#FFFFFF');
+ const poros=[150,262,388,520,640,772,858];const sup=dy=>{let d=`M${X} ${Y-dy}`;poros.forEach(p=>{const prof=ab?46:(46-dy*1.5>0?Math.max(0,46-dy*2.2):0),an=15;d+=`L${p-an} ${Y-dy}Q${p} ${Y-dy+prof*2} ${p+an} ${Y-dy}`});return d+`L${X+W} ${Y-dy}`};
+ const L=o.capas||[['Acabado','#F3C77A',24],['Fondo','#E9DDBE',30],['Tinte','#8A4B1F',9]];const tot=L.reduce((a,c)=>a+c[2],0);let dy=tot;
+ const vv=vetaS(X,Y-2,W,300,9,CO.mad,CO.madO,12);
+ s+=vv;
+ /* poros vacíos en la madera */
+ poros.forEach(p=>s+=P_(`M${p-15} ${Y-2}Q${p} ${Y+92} ${p+15} ${Y-2}Z`,'#fff'));
+ const ab2=t=>{let d=`M${X} ${Y}`;poros.forEach(p=>{d+=`L${p-15} ${Y}Q${p} ${Y+92} ${p+15} ${Y}`});return d+`L${X+W} ${Y}`};
+ const perf=(t,k)=>{let d=`M${X+W} ${F(Y-t)}`;[...poros].reverse().forEach(p=>{const pr=92*k,an=15*(k>0?Math.max(.45,k):0);if(k>0.05)d+=`L${F(p+an)} ${F(Y-t)}Q${p} ${F(Y-t+pr)} ${F(p-an)} ${F(Y-t)}`});return d+`L${X} ${F(Y-t)}`};
+ L.forEach(([n,c,h],i)=>{const k=ab?(1-i*0-(dy/tot)*.3):(n==='Tinte'?.95:n==='Fondo'?0:0);s+=P_(ab2(0)+perf(dy,k).replace('M','L')+'Z',c);dy-=h});
+ let y=Y-tot;L.forEach(([n,c,h])=>{const ym=y+h/2;if(!o.mudo)s+=L_(X+W-40,ym,X+W-40,ym,c)+'';y+=h});
+ if(!o.mudo){const et=[...L.map(a=>a[0]),'Madera'],ys=[Y-tot+10,Y-tot+44,Y-4,Y+150];let yy=90;et.forEach((n,i)=>{const px=200+i*200,py=i<L.length?(()=>{let a=Y-tot;for(let j=0;j<i;j++)a+=L[j][2];return a+L[i][2]/2})():Y+120;s+=tx(px,170,n,30,'middle',CO.oscuro,700)+L_(px,182,px,py,CO.oscuro,2)+C_(px,py,5,CO.oscuro)});}
+ if(!o.mudo)s+=tx(500,675,ab?'Poro abierto: la capa sigue el hueco del poro':'Poro cerrado: el fondo rellena el poro y queda liso',28,'middle','#55615B',600);return s},
+
+/* pistola de vaso (por gravedad) */
+pistola(o={}){let s=fondo('#FFFFFF');const a='#AEB8BD',b='#6E7A80',z='#4A555B';
+ s+=P_('M390 70L610 70L590 250L540 290L540 330L460 330L460 290L410 250Z','#DCE7EE','stroke="#5B7282" stroke-width="4"')+P_('M404 150L596 150L588 248L538 288L538 325L462 325L462 288L412 248Z',CO.prod,'fill-opacity=".65"')+R_(380,52,240,26,z,'rx="6"');
+ s+=P_('M270 330L700 330Q742 330 742 366L742 420L690 440L640 440L668 640L586 652L548 452L300 440L270 420Z',a,`stroke="${b}" stroke-width="4"`);
+ s+=R_(212,338,62,96,z,'rx="8"')+P_('M212 350L176 366L176 406L212 422Z',b)+R_(168,378,14,16,'#222');
+ s+=P_('M470 452Q440 520 470 590',  'none',`stroke="${z}" stroke-width="20" stroke-linecap="round"`);
+ s+=R_(742,340,56,36,b,'rx="5"')+R_(796,330,40,56,z,'rx="6"')+R_(742,392,40,30,b,'rx="5"')+R_(780,384,34,46,z,'rx="6"');
+ s+=R_(596,648,64,20,z)+R_(606,668,44,24,'#222')+R_(664,586,44,30,b,'rx="5"')+R_(706,578,28,46,z,'rx="5"');
+ const E=[[1,500,200,160,120,'Vaso'],[2,190,386,90,540,'Boquilla de aire y pico'],[3,455,540,330,610,'Gatillo'],[4,816,352,905,250,'Mando del abanico'],[5,800,412,920,470,'Mando del producto (aguja)'],[6,724,600,850,610,'Mando del aire']];
+ E.forEach(([n,x,y,X,Y])=>{s+=L_(x,y,X,Y,CO.nar,3)+C_(x,y,6,CO.nar)+num_(X,Y,n,26)});
+ if(!o.mudo){s+=tx(120,82,'Vaso',26,'start')+tx(30,600,'Boquilla de',26,'start')+tx(30,630,'aire y pico',26,'start')+tx(290,670,'Gatillo',26,'start')+tx(790,212,'Abanico',26,'start')+tx(826,520,'Producto (aguja)',24,'middle').replace('x="826"','x="870"')+tx(850,668,'Aire',26)}
+ return s},
+
+/* movimiento de la pistola */
+movimiento(){let s=fondo('#FFFFFF');const pist=(x,y,a,c=CO.aceroO)=>`<g transform="translate(${x} ${y}) rotate(${a})">${R_(-16,0,32,46,c,'rx="4"')}${R_(-9,-12,18,14,CO.oscuro)}${P_('M0 -12L-52 -108L52 -108Z',CO.prod,'fill-opacity=".28"')}${R_(-7,44,14,38,c)}</g>`;
+ s+=tx(250,52,'Bien: siempre perpendicular',28,'middle',CO.verde,700)+R_(40,84,420,18,CO.mad);[110,250,390].forEach(x=>s+=pist(x,212,0));s+=flecha(90,322,410,322,CO.verde,6)+tx(250,360,'misma distancia y misma velocidad',23,'middle','#55615B',600);
+ s+=tx(750,52,'Mal: en arco',28,'middle',CO.rojo,700)+R_(540,84,420,18,CO.mad);s+=pist(610,236,-34)+pist(750,212,0)+pist(890,236,34)+P_('M590 316Q750 360 910 316','none',`stroke="${CO.rojo}" stroke-width="6" stroke-dasharray="14 9"`)+tx(750,372,'carga en el centro y poco en los extremos',23,'middle','#55615B',600);
+ s+=tx(500,440,'Cada pasada cubre la mitad de la anterior',28,'middle',CO.oscuro,700);const cs=[[CO.prod,.4],[CO.nar,.4],[CO.prod,.4],[CO.nar,.4]];cs.forEach(([c,op],i)=>{s+=R_(200,468+i*38,600,76,c,`fill-opacity="${op}"`)+flecha(i%2?830:170,506+i*38,i%2?800+6:194,506+i*38,CO.oscuro,3)});return s},
+
+/* los cuatro sistemas de pistola */
+sistema(k,o={}){let s=fondo('#FFFFFF');const pieza=R_(905,130,30,420,CO.mad,`stroke="${CO.madO}" stroke-width="3"`),cuerpo=(x,y)=>P_(`M${x} ${y-26}L${x+110} ${y-26}L${x+110} ${y+26}L${x+62} ${y+26}L${x+46} ${y+130}L${x+6} ${y+126}L${x+20} ${y+26}L${x} ${y+26}Z`,CO.acero,`stroke="${CO.aceroO}" stroke-width="3"`)+R_(x+108,y-18,24,36,CO.oscuro);
+ const comp=(x,y,t='Compresor')=>R_(x,y,150,64,CO.rojo,'rx="30"')+C_(x+32,y+74,14,CO.oscuro)+C_(x+118,y+74,14,CO.oscuro)+R_(x+42,y-34,64,36,CO.oscuro,'rx="5"')+(o.mudo?tx(x+75,y+122,'aire',24,'middle','#55615B'):tx(x+75,y+122,t,24,'middle','#55615B'));
+ const bote=(x,y)=>R_(x,y,104,120,'#DCE7EE','stroke="#5B7282" stroke-width="3"')+R_(x+3,y+38,98,79,CO.prod,'fill-opacity=".65"');
+ const bomba=(x,y,t)=>R_(x,y,112,104,CO.oscuro,'rx="10"')+C_(x+56,y+44,28,'#fff')+L_(x+56,y+44,x+74,y+28,CO.rojo,5)+(o.mudo?'':tx(x+56,y+140,t,24,'middle','#55615B'));
+ const tubo=(d,c,w=12)=>P_(d,'none',`stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`);
+ const px=430,py=330;
+ if(k==='aero'||k==='hvlp'){const h=k==='hvlp';s+=comp(60,500)+tubo(`M210 532L400 532L${px+28} ${py+124}`,h?'#E08A3A':CO.rojo,h?20:10)+P_(`M${px+30} ${py-28}L${px+8} ${py-150}L${px+104} ${py-150}L${px+82} ${py-28}Z`,'#DCE7EE','stroke="#5B7282" stroke-width="3"')+P_(`M${px+30} ${py-28}L${px+16} ${py-104}L${px+96} ${py-104}L${px+82} ${py-28}Z`,CO.prod,'fill-opacity=".65"')+cuerpo(px,py)+niebla(px+134,py,900,8,h?92:120,CO.prod,4,h?190:230);
+  if(!h){const r=RNG(8);for(let i=0;i<70;i++)s+=C_(rf(r,650,890),py+(r()<.5?-1:1)*rf(r,110,215),rf(r,1.5,3),CO.prod,'fill-opacity=".45"');s+=P_(`M890 ${py-80}Q800 ${py-190} 740 ${py-220}`,'none',`stroke="${CO.rojo}" stroke-width="5" stroke-dasharray="10 8"`)+(o.mudo?tx(760,86,'mucha niebla rebota',24,'middle',CO.rojo):tx(760,86,'mucho rebote: 2,5 a 4 bar',24,'middle',CO.rojo))}else s+=(o.mudo?tx(720,86,'poca niebla, sale suave',24,'middle',CO.verde):tx(700,86,'poco rebote: 0,7 bar en la boquilla',24,'middle',CO.verde));s+=tx(px+56,py-170,'producto en el vaso',22,'middle','#55615B')}
+ else{const m=k==='airmix';s+=bote(60,440)+tubo('M112 470L112 380L200 380',CO.prod,12)+bomba(200,330,'Bomba')+tubo(`M312 380L390 380L390 ${py+150}L${px+28} ${py+124}`,CO.prod,12)+cuerpo(px,py)+(o.mudo?'':tx(112,600,'Producto',24,'middle','#55615B'));
+  if(m)s+=comp(120,120)+tubo(`M270 152L${px+60} 152L${px+60} ${py-26}`,CO.rojo,8)+flecha(px+134,py-32,px+196,py-22,CO.rojo,5)+flecha(px+134,py+32,px+196,py+22,CO.rojo,5);
+  s+=niebla(px+134,py,900,5,m?84:104,CO.prod,6,150);s+=m?tx(730,86,o.mudo?'bomba y, además, un poco de aire':'bomba + aire de apoyo',24,'middle',CO.verde):tx(700,86,o.mudo?'solo empuja la bomba, sin aire':'sin aire: solo la presión de la bomba',24,'middle',CO.nar)}
+ const N={aero:'Pistola aerográfica convencional',hvlp:'HVLP: mucho aire a baja presión',airless:'Airless: sin aire',airmix:'Airmix: mixta'};s+=pieza;if(!o.mudo)s+=tx(500,680,N[k],32,'middle',CO.oscuro,700);return s},
+
+/* boquilla airless */
+boquilla(n=411,o={}){const a=Math.floor(n/100),d=a*5,c=n%100,w=d*9;let s=fondo('#FFFFFF');s+=`<g transform="translate(250 150)">${R_(-130,-60,260,120,CO.nar,'rx="14"')}${R_(130,-34,60,68,CO.oscuro,'rx="6"')}${tx(0,26,n,74,'middle','#fff',700)}</g>`;
+ s+=R_(640,80,40,30,CO.oscuro)+P_(`M660 110L${660-w/2} 470L${660+w/2} 470Z`,CO.prod,'fill-opacity=".3"')+R_(400,470,520,22,CO.mad)+flecha(660-w/2,530,660+w/2,530)+flecha(660+w/2,530,660-w/2,530)+tx(660,570,o.mudo?'ancho del abanico: ¿?':`${a} × 5 = ${d} cm de abanico`,28,'middle',CO.oscuro,700);
+ s+=flecha(945,110,945,470)+flecha(945,470,945,110)+tx(930,300,'30 cm',28,'end',CO.oscuro,700);if(!o.mudo)s+=tx(60,300,`Primera cifra: ${a}`,30,'start',CO.nar,700)+tx(60,338,'ancho del abanico',26,'start','#55615B')+tx(60,420,`Dos últimas: ${String(c).padStart(2,'0')}`,30,'start',CO.nar,700)+tx(60,458,'orificio: 0,0'+String(c).padStart(2,'0')+' pulgadas',26,'start','#55615B')+tx(60,494,`(unos ${coma(c*.0254,2)} mm)`,26,'start','#55615B');return s},
+
+/* defectos vistos de cerca */
+defecto(k,seed=4){const r=RNG(seed*31+k.length),X=0,Y=0;const lac=['#3C7CA6','#8E2F2A','#31553F','#3A3F55'][seed%4],mad=['velo','adher','rechup','lija'].includes(k);let s='';const g=nid();
+ if(mad)s+=vetaS(0,0,1000,700,seed+2,'#9B5E2E','#5F3414',24);else s+=R_(0,0,1000,700,lac);
+ s+=`<linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".32"/><stop offset=".45" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></linearGradient>`+R_(0,0,1000,700,`url(#${g})`);
+ const cl=tono(lac,1.5),os=tono(lac,.55);
+ if(k==='descuelgue'){for(let f=0;f<2;f++){const y0=170+f*230;let d=`M0 ${y0}`,x=0;const gotas=[];while(x<1000){const w=rf(r,70,130),h=rf(r,40,150);d+=`C${F(x+w*.2)} ${F(y0+h*.3)} ${F(x+w*.2)} ${F(y0+h)} ${F(x+w/2)} ${F(y0+h)}S${F(x+w*.8)} ${F(y0+h*.3)} ${F(x+w)} ${F(y0+rf(r,-8,8))}`;gotas.push([x+w/2,y0+h]);x+=w}s+=P_(d+`L1000 ${y0-60}L0 ${y0-60}Z`,tono(lac,1.14),`fill-opacity=".75"`)+P_(d,'none',`stroke="${os}" stroke-width="7" stroke-opacity=".75"`)+P_(d,'none',`stroke="${cl}" stroke-width="3" transform="translate(0 -7)"`);gotas.forEach(([a,b])=>s+=E_(a-7,b-18,7,13,'#fff','fill-opacity=".55"'))}}
+ if(k==='naranja')for(let i=0;i<1500;i++){const x=r()*1000,y=r()*700,a=rf(r,9,17);s+=E_(x+3,y+4,a,a*.8,os,'fill-opacity=".34"')+E_(x-2,y-3,a*.8,a*.6,cl,'fill-opacity=".34"')}
+ if(k==='crateres')for(let i=0;i<24;i++){const x=rf(r,50,950),y=rf(r,50,650),a=rf(r,13,30);s+=C_(x,y,a*1.5,cl,'fill-opacity=".55"')+C_(x+2,y+3,a*1.2,os)+C_(x,y,a*.85,'#D9C39A')}
+ if(k==='burbujas')for(let i=0;i<170;i++){const x=r()*1000,y=r()*700,a=rf(r,4,13);s+=C_(x+2,y+3,a,os,'fill-opacity=".8"')+C_(x,y,a*.92,tono(lac,1.25))+C_(x-a*.3,y-a*.35,a*.28,'#fff','fill-opacity=".9"')}
+ if(k==='velo')for(let i=0;i<9;i++){const q=nid();s+=`<radialGradient id="${q}"><stop offset="0" stop-color="#F4F6F6" stop-opacity=".78"/><stop offset="1" stop-color="#F4F6F6" stop-opacity="0"/></radialGradient>`+E_(rf(r,120,880),rf(r,120,580),rf(r,160,310),rf(r,110,200),`url(#${q})`)}
+ if(k==='adher')for(let i=0;i<9;i++){const x=rf(r,90,910),y=rf(r,90,610),n=9,a=rf(r,40,95);let d='';for(let j=0;j<n;j++){const t=j/n*6.283,q=a*rf(r,.6,1.15);d+=(j?'L':'M')+F(x+q*Math.cos(t))+' '+F(y+q*Math.sin(t)*.75)}s+=P_(d+'Z','#000','fill-opacity=".4" transform="translate(7 9)"')+P_(d+'Z','#E9CFA2','stroke="#FFF6E2" stroke-width="5"')}
+ if(k==='rechup')for(let i=0;i<420;i++){const x=r()*1000,y=r()*700,l=rf(r,24,80);s+=P_(`M${F(x)} ${F(y)}q${F(l/2)} ${F(rf(r,-3,3))} ${F(l)} 0`,'none',`stroke="#2E1505" stroke-width="${F(rf(r,2,5))}" stroke-opacity=".75" stroke-linecap="round"`)+P_(`M${F(x)} ${F(y+5)}h${F(l)}`,'none','stroke="#fff" stroke-width="1.6" stroke-opacity=".35"')}
+ if(k==='lija')for(let i=0;i<230;i++){const x=rf(r,-100,1000),y=rf(r,-50,700),l=rf(r,120,340),a=1.15+rf(r,-.12,.12);s+=L_(x,y,x+l*Math.cos(a),y+l*Math.sin(a),i%3?'#F7E3C0':'#3A1C08',rf(r,1,2.6),'stroke-opacity=".6"')}
+ if(k==='motas')for(let i=0;i<46;i++){const x=r()*1000,y=r()*700,a=rf(r,3,8);s+=C_(x,y,a*2.1,cl,'fill-opacity=".5"')+E_(x,y,a,a*rf(r,.5,1),'#E8E2D2')+(i%5===0?P_(`M${F(x)} ${F(y)}q18 -14 34 4`,'none','stroke="#E8E2D2" stroke-width="2.4"'):'')}
+ return s},
+
+/* niveles de brillo */
+brillo(){let s=fondo('#FFFFFF');[['Mate',8,.10],['Satinado',4,.38],['Alto brillo',.01,.92]].forEach(([n,b,op],i)=>{const x=50+i*310,id=nid();s+=R_(x,70,280,480,'#7E1F24')+`<filter id="${id}" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="${b*4}"/></filter><clipPath id="${id}c"><rect x="${x}" y="70" width="280" height="480"/></clipPath><g clip-path="url(#${id}c)"><g filter="url(#${id})" opacity="${op}">${R_(x+50,120,78,150,'#fff')}${R_(x+142,120,78,150,'#fff')}${R_(x+50,284,78,90,'#fff')}${R_(x+142,284,78,90,'#fff')}${P_(`M${x} 470L${x+280} 430L${x+280} 560L${x} 560Z`,'#fff','fill-opacity=".35"')}</g></g>`+tx(x+140,604,n,34,'middle',CO.oscuro,700)+tx(x+140,644,['la luz se dispersa','reflejo suave','se refleja la ventana'][i],24,'middle','#55615B')});return s},
+
+/* escalera de granos */
+granos(){let s=fondo('#FFFFFF');const G=[['120-150','coníferas','#8A5A2B'],['150-180','frondosas densas','#A06A35'],['240-280','entre manos, mate','#B98450'],['280-360','entre manos, satinado','#CBA074'],['400-600','antes del alto brillo','#8FA0A8'],['1200-1500','quitar defectos','#6E8794'],['2000-3000','afinar','#4F6F80'],['Pulimento','corte y abrillantado','#1F4A5E']];G.forEach(([g,t,c],i)=>{const y=34+i*80,w=880-i*62;s+=R_(60,y,w,64,c,'rx="6"');const r=RNG(i+3);const n=Math.round(90+i*20),q=5.2-i*.62;if(i<7)for(let k=0;k<n;k++)s+=C_(60+rf(r,Math.min(w-60,520),w-8),y+rf(r,6,58),Math.max(.7,q*rf(r,.5,1)),'#fff','fill-opacity=".3"');s+=tx(84,y+43,g,32,'start','#fff',700)+tx(290,y+42,t,26,'start','#fff',600)});return s},
+
+/* manuales */
+manual(){let s=fondo('#FFFFFF');const T=(x,n,t)=>tx(x,560,n,34,'middle',CO.oscuro,700)+tx(x,600,t[0],24,'middle','#55615B')+tx(x,632,t[1]||'',24,'middle','#55615B');
+ s+=P_('M108 120Q132 92 156 120L150 280L114 280Z',CO.madO)+R_(92,280,80,46,CO.aceroO)+P_('M92 326L172 326L180 440Q132 470 84 440Z','#3B2A1C')+P_('M84 424Q132 452 180 424L180 440Q132 470 84 440Z',CO.prod)+T(132,'Brocha',['cantos, molduras','y piezas pequeñas']);
+ s+=R_(312,130,130,64,CO.prod,'rx="30"')+P_('M442 162L470 162L470 250L378 250L378 300','none',`stroke="${CO.aceroO}" stroke-width="12"`)+R_(362,300,32,150,CO.oscuro,'rx="12"')+T(378,'Rodillo',['caras grandes','y planas']);
+ s+=P_('M560 250Q600 170 680 210Q740 230 700 300Q740 380 650 390Q560 400 570 330Q530 300 560 250Z','#E9D9B4','stroke="#B59A5E" stroke-width="4"')+P_('M590 260Q640 240 680 262M590 320Q640 350 690 330','none','stroke="#B59A5E" stroke-width="4"')+T(628,'Trapo',['aceites y ceras:','frotar y retirar']);
+ s+=P_('M800 300Q796 420 876 424Q956 420 952 300Q916 268 876 268Q836 268 800 300Z','#F4EFE3','stroke="#B59A5E" stroke-width="4"')+P_('M846 272Q830 190 860 170Q880 210 892 170Q922 190 906 272Z','#F4EFE3','stroke="#B59A5E" stroke-width="4"')+E_(876,420,56,14,CO.nar,'fill-opacity=".7"')+T(876,'Muñequilla',['goma laca, en','capas muy finas']);return s},
+
+/* sistemas de fábrica */
+industrial(){let s=fondo('#FFFFFF');const cinta=(x,y,w)=>R_(x,y,w,16,CO.oscuro,'rx="8"')+C_(x+12,y+8,12,CO.aceroO)+C_(x+w-12,y+8,12,CO.aceroO),tb=(x,y,w)=>R_(x,y,w,22,CO.mad),T=(x,y,n,t)=>tx(x,y,n,30,'middle',CO.oscuro,700)+tx(x,y+32,t,22,'middle','#55615B');
+ s+=R_(180,50,120,60,CO.aceroO,'rx="6"')+R_(232,110,16,122,CO.prod,'fill-opacity=".75"')+tb(90,232,130)+tb(262,232,130)+cinta(50,258,390)+flecha(60,206,150,206)+T(245,312,'Cortina','la pieza cruza una lámina de barniz');
+ s+=C_(720,120,44,CO.aceroO)+C_(794,108,30,CO.acero)+P_('M760 60L810 60L786 96Z',CO.prod)+tb(570,166,150)+tb(745,166,130)+R_(745,162,130,5,CO.prod)+C_(720,236,30,CO.aceroO)+cinta(540,258,160)+cinta(750,258,170)+T(730,312,'Rodillos','tableros planos, capa muy fina');
+ s+=P_('M90 440L90 590L390 590L390 440','#DCE7EE','stroke="#5B7282" stroke-width="5"')+R_(94,490,292,97,CO.prod,'fill-opacity=".6"');[150,210,270,330].forEach(x=>s+=L_(x,400,x,440,CO.oscuro,3)+P_(`M${x-10} 440Q${x-18} 480 ${x} 500Q${x+18} 540 ${x-8} 570L${x+12} 570Q${x+30} 540 ${x+14} 500Q${x+2} 480 ${x+12} 440Z`,CO.mad,`stroke="${CO.madO}" stroke-width="2"`));s+=T(240,636,'Inmersión','piezas torneadas o pequeñas');
+ s+=R_(570,560,90,34,CO.oscuro)+P_('M612 560L640 450L740 420','none',`stroke="${CO.nar}" stroke-width="26" stroke-linejoin="round" stroke-linecap="round"`)+C_(640,450,18,CO.oscuro)+niebla(762,424,880,5,56,CO.prod,9,70)+R_(884,350,22,230,CO.mad)+T(740,636,'Robot en cabina','series grandes, siempre igual');return s},
+
+/* etapas del alto brillo */
+pulido(){let s=fondo('#FFFFFF');const E=[['1 · Laca curada','piel de naranja y motas',k=>{let d='M0 60';const r=RNG(4);for(let i=0;i<15;i++)d+=`q7 ${-rf(r,14,30)} 14 0`;return d}],['2 · Lija 1200-1500','plano, pero rayado',k=>{let d='M0 52';for(let i=0;i<21;i++)d+='l5 8l5 -8';return d}],['3 · Lija 2000-3000','rayas mínimas',k=>{let d='M0 54';for(let i=0;i<42;i++)d+='l2.5 3l2.5 -3';return d}],['4 · Corte y abrillantado','espejo',k=>'M0 56L210 56']];
+ E.forEach(([a,b,f],i)=>{const x=28+i*242,y=250;s+=`<g transform="translate(${x} ${y})">${P_(f()+'L210 150L0 150Z','#7E1F24')}${R_(0,150,210,44,'#EFEBE2')}${R_(0,194,210,90,'#B89A74')}</g>`+tx(x+105,y+326,a,23,'middle',CO.oscuro,700)+tx(x+105,y+356,b,21,'middle','#55615B');if(i<3)s+=flecha(x+212,y+100,x+240,y+100,CO.nar,5)});
+ s+=C_(390,170,0,'#fff');const disco=(x,c,t)=>R_(x-16,110,32,50,CO.oscuro,'rx="5"')+E_(x,172,70,14,CO.aceroO)+R_(x-70,174,140,18,c)+tx(x,92,t,22,'middle','#55615B',600);s+=disco(375,'#9A7B55','disco de lija')+disco(617,'#4F6F80','disco fino')+`<g transform="translate(330 40) scale(.62)">${disco(700,'#F3ECDC','')}${disco(900,'#E6B93C','')}</g>`+tx(764,84,'lana',22,'middle','#55615B',600)+tx(888,84,'espuma',22,'middle','#55615B',600);s+=tx(500,660,'Corte muy ampliado: laca roja, fondo blanco y DM',24,'middle','#55615B',600);return s},
+
+/* cabina */
+cabina(){let s=fondo('#FFFFFF');s+=R_(70,90,860,500,'#F1F3F4','stroke="#7C888E" stroke-width="6"')+R_(70,560,860,30,'#C9CFD2')+R_(80,150,60,400,'#D8D2B8','stroke="#8E8560" stroke-width="3"');for(let i=0;i<7;i++)s+=L_(84,180+i*55,136,180+i*55,'#B5AC84',5);s+=P_('M80 150L80 60L180 60L180 24','none',`stroke="${CO.aceroO}" stroke-width="34"`)+flecha(180,52,180,8,CO.prod,7);
+ s+=R_(250,430,130,12,CO.oscuro)+L_(315,440,315,560,CO.oscuro,10)+R_(262,330,106,100,CO.mad,`stroke="${CO.madO}" stroke-width="3"`)+niebla(470,372,374,4,44,CO.prod,3,70);
+ s+=C_(590,262,32,'#E2B48F')+P_('M556 258Q590 214 624 258Z','#DADFE2')+R_(552,266,36,22,'#606A70','rx="6"')+R_(552,250,44,14,'#8FC3DD','rx="5"')+P_('M552 300L632 300L640 450L548 450Z','#DADFE2','stroke="#9AA5AB" stroke-width="3"')+R_(556,450,34,110,'#DADFE2')+R_(598,450,34,110,'#DADFE2')+P_('M570 322L490 372','none','stroke="#DADFE2" stroke-width="26" stroke-linecap="round"')+C_(488,374,15,'#3B6ED8')+R_(462,362,34,18,CO.aceroO);
+ for(const [x,y] of[[700,170],[820,170],[740,480]])s+=flecha(x,y,x-80,y,CO.prod,6);s+=tx(770,140,'el aire entra limpio',24,'middle','#55615B')+R_(760,300,120,250,'#F2C200','stroke="#8E6A00" stroke-width="4"')+L_(820,304,820,546,'#8E6A00',3)+P_('M820 350L852 404L788 404Z','#F7C300','stroke="#111" stroke-width="5"')+P_('M820 366Q836 384 820 398Q804 384 820 366Z','#111');
+ s+=tx(110,640,'Filtros y extracción',24,'start')+tx(590,640,'Filtro A, gafas, nitrilo',24)+tx(820,670,'Armario de inflamables',24);return s}
+};
+
+const C3={blanco:'#ECEAE3',azulM:'#1F5C9E',hierro:'#6E767A',verde:'#5E7C70',gris:'#8E9894',grisO:'#4A5552',mesa:'#A7B0AC',madera:'#C89B62',maderaO:'#9A6B3A',amar:'#E8B420',naranja:'#E07B22',rojo:'#C8281E',negro:'#222',acero:'#B9C1C4',azul:'#2F5F9A',piel:'#E2B48F',dm:'#B89A74',tubo:'#6D7774'};
+function caja(p,w,h,d,col,x,y,z,o={}){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),o.mat||matC(col,o));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;p.add(m);return m}
+function cil(p,r,h,col,x,y,z,o0={}){const o=o0,{rx,ry,rz,r2,seg,arco,mat,...om}=o0;const m=new THREE.Mesh(new THREE.CylinderGeometry(o.r2!==undefined?o.r2:r,r,h,o.seg||24,1,false,0,o.arco||Math.PI*2),o.mat||matC(col,om));m.position.set(x,y,z);if(o.rx)m.rotation.x=o.rx;if(o.rz)m.rotation.z=o.rz;if(o.ry)m.rotation.y=o.ry;m.castShadow=true;m.receiveShadow=true;p.add(m);return m}
+function esf(p,r,col,x,y,z,o={}){const m=new THREE.Mesh(new THREE.SphereGeometry(r,20,14),matC(col,o));m.position.set(x,y,z);m.castShadow=true;p.add(m);return m}
+function grupo(p,x=0,y=0,z=0,ry=0){const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry;if(p)p.add(g);return g}
+const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
+let TEXM=null;function matMadera(col=C3.madera){if(!TEXM){const c=cnv(256,64),r=RNG(7);vetaMueble(c,r,'#D4A86E','#9A6B3A');TEXM=tex(c);TEXM.compartida=true;TEXM.wrapS=TEXM.wrapT=THREE.RepeatWrapping}return new THREE.MeshStandardMaterial({map:TEXM,color:new THREE.Color(col).convertSRGBToLinear(),roughness:.75})}
+function vetaMueble(c,r,cl,os){const x=c.getContext('2d'),w=c.width,h=c.height;x.fillStyle=cl;x.fillRect(0,0,w,h);x.strokeStyle=os;for(let i=0;i<70;i++){const y=r()*h,a=rf(r,-3,3),b=rf(r,-3,3);x.globalAlpha=rf(r,.1,.35);x.lineWidth=rf(r,.8,2.2);x.beginPath();x.moveTo(0,y);x.bezierCurveTo(w*.33,y+a,w*.66,y+b,w,y);x.stroke()}x.globalAlpha=1;return c}
+function tabla(p,w,h,d,x,y,z,col){return caja(p,w,h,d,null,x,y,z,{mat:matMadera(col)})}
+function letrero(p,w,h,dib,x,y,z,ry=0){const c=cnv(256,Math.round(256*h/w)),k=c.getContext('2d');dib(k,c.width,c.height);const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:tex(c),roughness:.8}));m.position.set(x,y,z);m.rotation.y=ry;p.add(m);return m}
+const triangulo=(k,w,h,icon)=>{k.fillStyle='#F7C300';k.strokeStyle='#111';k.lineWidth=w*.05;k.beginPath();k.moveTo(w/2,h*.08);k.lineTo(w*.94,h*.9);k.lineTo(w*.06,h*.9);k.closePath();k.fill();k.stroke();k.fillStyle='#111';icon(k,w,h)};
+const llamaK=(k,w,h)=>{k.beginPath();k.moveTo(w*.5,h*.34);k.quadraticCurveTo(w*.66,h*.5,w*.62,h*.66);k.quadraticCurveTo(w*.5,h*.86,w*.38,h*.66);k.quadraticCurveTo(w*.36,h*.52,w*.5,h*.34);k.fill()};
+function persona(p,o={}){const g=grupo(p,o.x||0,0,o.z||0,o.ry||0),ropa=o.ropa||C3.azul;
+ caja(g,.16,.82,.17,'#24324A',-.1,.41,0);caja(g,.16,.82,.17,'#24324A',.1,.41,0);caja(g,.17,.08,.26,'#2A2A2A',-.1,.04,.04);caja(g,.17,.08,.26,'#2A2A2A',.1,.04,.04);
+ caja(g,.42,.58,.24,ropa,0,1.12,0);esf(g,.12,C3.piel,0,1.56,0);const pelo=new THREE.Mesh(new THREE.SphereGeometry(.127,20,12,0,Math.PI*2,0,Math.PI*.55),matC(o.pelo||'#3A2A1E'));pelo.position.set(0,1.57,-.01);g.add(pelo);
+ const brazo=(s)=>{const b=grupo(g,s*.26,1.36,0);const ang=o.brazos==='abajo'?0:o.brazos==='arriba'&&s>0?-2.2:-1.05;b.rotation.x=ang;caja(b,.11,.5,.12,ropa,0,-.25,0);esf(b,.065,o.guantes?'#3B6ED8':C3.piel,0,-.52,0);return b};
+ const bi=brazo(-1),bd=brazo(1);
+ if(o.gafas)caja(g,.22,.05,.03,'#1E3A50',0,1.58,.115,{transparent:true,opacity:.75});
+ if(o.orejeras){cil(g,.05,.05,C3.rojo,-.13,1.56,0,{rz:Math.PI/2});cil(g,.05,.05,C3.rojo,.13,1.56,0,{rz:Math.PI/2});const a=new THREE.Mesh(new THREE.TorusGeometry(.135,.012,8,20,Math.PI),matC(C3.rojo));a.position.set(0,1.56,0);g.add(a)}
+ if(o.mascarilla)caja(g,.13,.08,.05,o.mascarilla==='A'?'#606A70':'#F0F0EA',0,1.5,.11);
+ if(o.mascarilla==='A'){cil(g,.035,.04,'#3F474B',-.07,1.48,.13,{rx:Math.PI/2});cil(g,.035,.04,'#3F474B',.07,1.48,.13,{rx:Math.PI/2})}
+ if(o.movil){const m=caja(bd,.07,.13,.015,'#111',0,-.56,.05);m.rotation.x=.3}
+ if(o.mechero){caja(bd,.03,.06,.02,C3.rojo,0,-.6,.04);const f=esf(bd,.025,'#FFB020',0,-.66,.04,{emissive:new THREE.Color('#FF8000')})}
+ return g}
+function suelo(S,w=20,d=14,x=0,z=0){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),matC('#B7B2A6',{roughness:.95}));m.rotation.x=-Math.PI/2;m.position.set(x,0,z);m.receiveShadow=true;S.add(m);return m}
+function armario(p,x,z,ry){const g=grupo(p,x,0,z,ry);caja(g,1.0,1.8,.5,'#F2C200',0,.9,0);caja(g,.01,1.7,.01,'#333',0,.9,.255);letrero(g,.3,.27,(k,w,h)=>triangulo(k,w,h,llamaK),-.25,1.45,.26);return g}
+function extintor(p,x,z,ry){const g=grupo(p,x,0,z,ry);cil(g,.09,.5,C3.rojo,0,1.0,0);cil(g,.04,.08,C3.negro,0,1.29,0);letrero(g,.22,.22,(k,w,h)=>{k.fillStyle='#C8102E';k.fillRect(0,0,w,h);k.fillStyle='#fff';k.fillRect(w*.4,h*.18,w*.2,h*.64);k.fillRect(w*.3,h*.18,w*.3,h*.1)},0,1.7,-.02);return g}
+function vistaCabina(key){return {key:'cab|'+key,sombra:6,cam:{th:Math.PI,el:.5,d:11,t:V3(0,1.0,.4)},dmin:3,dmax:16,presets:{'General':{th:Math.PI,el:.5,d:11},'Desde la izquierda':{th:Math.PI+.6,el:.4,d:10},'Desde la derecha':{th:Math.PI-.6,el:.4,d:10}},construir(S){suelo(S,9,6);const P=(w,h,x,z,ry)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),matC('#E9E6DC',{side:THREE.FrontSide}));m.position.set(x,h/2,z);m.rotation.y=ry;m.receiveShadow=true;S.add(m)};P(9,3,0,3,Math.PI);P(6,3,-4.5,0,Math.PI/2);P(6,3,4.5,0,-Math.PI/2);P(9,3,0,-3,0);
+ /* zona de pintura: pared filtrante con la extracción, en la pared de la derecha */
+ caja(S,.25,2.3,3.2,'#9AA3A6',-4.35,1.15,.8);caja(S,.04,1.7,3.0,'#D8D2B8',-4.21,1.2,.8);for(let i=0;i<7;i++)caja(S,.05,1.7,.03,'#B9B39A',-4.2,1.2,-.6+i*.47);cil(S,.3,.8,'#8F979B',-4.25,2.65,.8);
+ for(const x of[-3.55,-2.95])for(const z of[.3,1.3])caja(S,.05,.8,.05,C3.grisO,x,.4,z);caja(S,.75,.04,1.2,C3.grisO,-3.25,.82,.8);tabla(S,.5,.03,.9,-3.25,.86,.8);
+ persona(S,{x:-2.5,z:.8,ry:-Math.PI/2,gafas:1,mascarilla:'A',guantes:1,ropa:'#DADADA'});
+ letrero(S,.45,.4,(k,w,h)=>triangulo(k,w,h,llamaK),-.9,1.9,2.98,Math.PI);
+ /* zona de secado: carros con baldas, sin separación con la de pintura */
+ for(const cx of[1.6,3.0]){const c=grupo(S,cx,0,1.6);for(const x of[-.5,.5])for(const z of[-.35,.35])caja(c,.04,1.8,.04,C3.acero,x,.9,z);for(let i=0;i<5;i++){caja(c,1.0,.02,.04,C3.acero,0,.35+i*.33,-.35);caja(c,1.0,.02,.04,C3.acero,0,.35+i*.33,.35);if(i%2===0||cx>2)tabla(c,.9,.025,.6,0,.38+i*.33,0)}}
+ /* armario de seguridad y contenedor metálico con tapa */
+ armario(grupo(S,-2.4,0,-2.72,0),0,0,0);cil(S,.22,.5,'#B3261E',.2,.25,2.6);cil(S,.23,.03,'#8E1C16',.2,.51,2.6);extintor(grupo(S,-4.4,0,-1.5,Math.PI/2),0,0,0);return {}}}}
+/* ---------- los muebles de los encargos, con su acabado ---------- */
+/* entorno sencillo con ventanas, para que el alto brillo refleje de verdad */
+let ENVM=null;function entorno(){if(ENVM)return ENVM;const R=t3R(),g=new THREE.PMREMGenerator(R),S=new THREE.Scene();S.background=new THREE.Color('#A9A59B').convertSRGBToLinear();const pl=(w,h,c,x,y,z,i)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(i),side:THREE.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);S.add(m)};
+ for(const x of[-5,-1.7,1.7,5])pl(2.4,5,'#FFFFFF',x,3,8,3.2);pl(5,3,'#FFF3DC',-8,3,0,1.6);pl(5,3,'#FFFFFF',8,4,1,2.0);pl(20,20,'#5E574C',0,-6,0,.5);pl(9,9,'#FFFFFF',0,9,0,1.1);pl(16,6,'#6B675F',0,2,-9,.6);ENVM=g.fromScene(S,.015).texture;g.dispose();return ENVM}
+const TXE={};function texEsp(e,v){const k=e+(v?'v':'h');if(TXE[k])return TXE[k];const c=cnv(512,256);vetaMueble(c,RNG(semilla(e)),ESP[e][1],ESP[e][2]);const t=tex(c);t.compartida=true;t.wrapS=t.wrapT=THREE.RepeatWrapping;if(v){t.center.set(.5,.5);t.rotation=Math.PI/2}TXE[k]=t;return t}
+/* reflejo pintado de una ventana: nítido en alto brillo, difuso en satinado y nada en mate */
+const REF={};function reflejo(col,br){const k=col+br;if(REF[k])return REF[k];const c=cnv(1024,1024),x=c.getContext('2d');x.fillStyle=col;x.fillRect(0,0,1024,1024);if(br!=='mate'){const a=br==='alto',osc=parseInt(col.slice(1,3),16)>200;x.save();x.filter=a?'blur(2px)':'blur(34px)';x.globalAlpha=a?(osc?.95:.62):(osc?.6:.3);x.fillStyle=osc?'#FFFFFF':'#F2F6F8';if(osc){x.fillStyle='#B9BDBE';x.globalAlpha=a?.4:.16;x.fillRect(0,0,1024,1024);x.globalAlpha=a?.95:.6;x.fillStyle='#FFFFFF'}x.transform(1,.05,-.16,1,120,0);for(const px of[150,620])for(const [py,h] of[[90,330],[446,330]])for(const q of[0,160])x.fillRect(px+q,py,142,h);x.globalAlpha*=.55;x.beginPath();x.moveTo(-200,880);x.lineTo(1300,820);x.lineTo(1300,1100);x.lineTo(-200,1100);x.fill();x.restore()}const t=tex(c);t.compartida=true;REF[k]=t;return t}
+const DMC='#B3936A';
+function vistaMueble(E,crudo){const key='mu|'+E.m+'|'+(crudo?1:0),al={estanteria:1.9,puerta:2.0,cocina:1.8,mesilla:.65}[E.t]||.95;return {key,sombra:2.6,margen:.8,cam:{th:.55,el:.22,d:{puerta:5.0,estanteria:5.0,cocina:5.0}[E.t]||(E.t==='mesilla'?2.6:3.6),t:V3(0,al/2,0)},dmin:1.4,dmax:9,presets:{'De frente':{th:0,el:.12,d:{puerta:5,estanteria:5.2,cocina:6}[E.t]||4},'Tres cuartos':{th:.55,el:.22,d:{puerta:5.0,estanteria:5.0,cocina:5.0}[E.t]||(E.t==='mesilla'?2.6:3.6)},'De cerca':{th:.35,el:.15,d:2.2}},
+ construir(S){const env=entorno(),rg=crudo?.95:E.k==='C'?{mate:.62,satinado:.3,alto:.045}[E.br]:E.k==='A'?.6:({pu:.28,agua:.4,aceite:.55,goma:.12}[E.ok]||.4),ei=crudo?.1:E.k==='C'?{mate:.15,satinado:.25,alto:.3}[E.br]:.22;
+  const std=o=>new THREE.MeshStandardMaterial(Object.assign({roughness:rg,metalness:0,envMap:env,envMapIntensity:ei},o));
+  const mad=v=>{const m=std({map:texEsp(E.e,v)});if(!crudo)m.color=new THREE.Color(E.k==='A'?'#F2E2CC':'#F7E6CF').convertSRGBToLinear();return m};
+  const lac=()=>std({color:new THREE.Color(crudo?DMC:(E.col||'#EEE')).convertSRGBToLinear()});
+  const C=E.k==='C',H=()=>C?lac():mad(0),Vv=()=>C?lac():mad(1),D=()=>(C||E.dm)?lac():mad(0),tir='#8A8F92';
+  const WT=E.t==='cocina'?1.9:E.t==='aparador'?1.56:E.t==='mesilla'?.56:1.06,HT=E.t==='cocina'?1.9:E.t==='mesilla'?.68:E.t==='estanteria'?1.95:.95;const b=(w,h,d,x,y,z,m)=>{if(E.k==='C'&&!crudo&&E.br!=='mate'&&w>.2&&h>.1&&d<.1){const t=reflejo(E.col,E.br).clone();t.needsUpdate=true;t.repeat.set(w/WT,h/HT);t.offset.set((x-w/2+WT/2)/WT,(y-h/2)/HT);m.map=t;m.color.set('#ffffff')}return caja(S,w,h,d,null,x,y,z,{mat:m})},sue=suelo(S,14,14);sue.material.color=new THREE.Color('#CFC9BC').convertSRGBToLinear();const pa=new THREE.Mesh(new THREE.PlaneGeometry(14,6),matC('#E6E1D5',{roughness:.95}));pa.position.set(0,3,-1.2);pa.receiveShadow=true;S.add(pa);
+  const t=E.t;
+  if(t==='mesa'){for(const x of[-.26,0,.26])b(1.5,.035,.258,0,.74,x,H());for(const x of[-.67,.67])for(const z of[-.32,.32])b(.06,.72,.06,x,.36,z,Vv());for(const z of[-.32,.32])b(1.28,.08,.022,0,.675,z,H());for(const x of[-.67,.67])b(.022,.08,.58,x,.675,0,H())}
+  else if(t==='banco'){for(const z of[-.14,0,.14])b(1.3,.03,.13,0,.45,z,H());for(const x of[-.55,.55])for(const z of[-.15,.15])b(.055,.43,.055,x,.22,z,Vv());b(1.05,.06,.022,0,.2,0,H());for(const x of[-.55,.55])b(.05,.46,.04,x,.69,-.18,Vv());for(const y of[.66,.84])b(1.3,.09,.022,0,y,-.155,H())}
+  else if(t==='estanteria'){for(const x of[-.5,.5])b(.022,1.9,.32,x,.95,0,Vv());for(const y of[.06,.5,.94,1.38,1.88])b(.98,.022,.31,0,y,0,H());b(.98,1.86,.006,0,.95,-.155,C?lac():mad(0))}
+  else if(t==='puerta'){b(.8,2.0,.03,0,1.0,0,Vv());for(const x of[-.35,.35])b(.1,2.0,.05,x,1.0,0,Vv());for(const y of[.07,.95,1.94])b(.6,.12,.05,0,y,0,H());for(let i=0;i<13;i++)for(const y0 of[.19,1.07]){const l=b(.6,.05,.012,0,y0+i*.056,.018,H());l.rotation.x=-.45}}
+  else if(t==='cocina'){for(let i=0;i<3;i++){const x=-.62+i*.62;b(.6,.72,.022,x,.5,.3,D());b(.6,.6,.022,x,1.55,.06,D());caja(S,.6,.72,.56,'#E9E7E1',x,.5,0);caja(S,.6,.6,.32,'#E9E7E1',x,1.55,-.11)}caja(S,1.9,.04,.64,'#C9C4B8',0,.89,.02,{roughness:.35});caja(S,1.86,.12,.5,'#777',0,.07,0)}
+  else if(t==='mesilla'){b(.5,.42,.4,0,.42,0,D());b(.54,.025,.44,0,.645,0,C?lac():H());b(.46,.17,.02,0,.535,.21,C?lac():H());b(.46,.2,.02,0,.335,.21,C?lac():Vv());for(const y of[.535,.335])cil(S,.012,.03,tir,0,y,.232,{rx:Math.PI/2,metalness:.8});for(const x of[-.2,.2])for(const z of[-.15,.15])b(.035,.21,.035,x,.105,z,Vv())}
+  else{const ap=t==='aparador',w=ap?1.5:1.0,h=ap?.62:.78,y0=ap?.16:.1;b(w,h,.42,0,y0+h/2,0,D());b(w+.04,.025,.46,0,y0+h+.012,0,H());if(ap)for(let i=0;i<3;i++)b(w/3-.008,h-.02,.02,-w/3+i*w/3,y0+h/2,.22,D());else for(let i=0;i<4;i++){b(w-.02,h/4-.008,.02,0,y0+h/8+i*h/4,.22,C?lac():H());for(const x of[-.25,.25])cil(S,.012,.03,tir,x,y0+h/8+i*h/4,.24,{rx:Math.PI/2,metalness:.8})}for(const x of[-w/2+.08,w/2-.08])for(const z of[-.15,.15])b(.04,y0,.04,x,y0/2,z,Vv())}
+  return {}}}}
+
+/* ====================================================================
+   GENERADORES: cada alumno e intento recibe sus tres encargos y sus cuestiones
+   ==================================================================== */
+function paso_(r,q,tit,vis){if(q.num)return {t:'num',tit,enun:q.e,campos:q.c,pista:q.p,exp:q.x,vis};const o=opsCon(r,q.ok,q.no);return {t:'elige',tit,enun:q.e,ops:o.ops,sol:o.sol,pista:q.p,exp:q.x,vis}}
+const tomar=(r,L,n)=>baraja(r,L).slice(0,n);
+/* los encargos rotan entre intentos: dos intentos seguidos no repiten ninguno */
+const rota=(nom,vez,L,k)=>{const p=baraja(RNG(semilla(nom+'#'+k)),L.map((_,i)=>i));return L[p[(Math.max(1,vez)-1)%L.length]]};
+function encargos(nom,int,vez){const r=rngDe(nom,int,'enc'),cp=(o,k)=>Object.assign({k},o,{sup:Math.round(ri(r,o.s[0]*5,o.s[1]*5))/5});
+ return {A:cp(rota(nom,vez,ENC_A,'A'),'A'),B:cp(rota(nom,vez,ENC_B,'B'),'B'),C:cp(rota(nom,vez,ENC_C,'C'),'C')}}
+const papel=(t,c)=>`<div class="guiaE">${t?`<p style="font:700 26px Barlow Condensed,Arial;margin:0 0 8px">${t}</p>`:''}${c}</div>`;
+const matDe=E=>E.k==='C'?'DM lacado':`Madera de ${ESP[E.e][0].toLowerCase()}${E.dm?' y DM':''}`;
+const tarjeta=E=>papel(`Encargo: ${E.m}`,`<table class="anexo"><tr><td><b>Material</b></td><td>${E.k==='C'?'DM':matDe(E)}</td></tr><tr><td><b>Pide</b></td><td>${esc(E.c)}</td></tr><tr><td><b>Superficie</b></td><td>${n1(E.sup)} m²</td></tr></table>`);
+const vE=(E,crudo)=>()=>({tres:vistaMueble(E,crudo),html:tarjeta(E),tit:`${E.m} · ${crudo?'sin acabar':E.k==='C'?'lacado en '+BRN[E.br]:'con su acabado'}`});
+const vS=(b,tit)=>()=>({svg:svgDe(b()),tit:tit||''});
+const vC=(key)=>()=>({tres:vistaCabina(key),svg:undefined,html:papel('Cabina','<p>Zona de pintura con extracción y filtros, y zona de secado.</p>'),tit:'La cabina de pintura'});
+/* orden inicial sin ningún paso en su sitio, para que no regale puntos */
+function desordena(r,L){const val=L.map(x=>x[1]),n=L.length;let o;for(let k=0;k<200;k++){o=baraja(r,L.map((_,i)=>i));if(o.every((id,i)=>val[id]!==val[i]))return o}return L.map((_,i)=>(i+1)%n)}
+const orden_=(r,L,tit,enun,pista,exp,vis)=>({t:'orden',tit,enun,items:desordena(r,L),nom:i=>L[i][0],val:i=>L[i][1],pista,exp,vis});
+const multi_=(tit,enun,items,ops,pista,exp,vis)=>({t:'multi',tit,enun,items:items.map(([et,sol])=>({et,sol,ops})),pista,exp,vis});
+const hh=m=>`${String(Math.floor(m/60)%24).padStart(2,'0')}:${String(m%60).padStart(2,'0')}h`;
+const VFP=(v,vis)=>({t:'elige',tit:'¿Verdadero o falso?',enun:v[0],ops:['Verdadero','Falso'],sol:v[1]?0:1,pista:v[2],exp:v[2],vis});
+
+function genCal(r){return tomar(r,VF,5).map((v,i)=>VFP(v,vS([DIB.brillo,DIB.granos,DIB.manual,()=>DIB.capas({}),DIB.movimiento][i])))}
+
+function fichaTec(r){const pu=r()<.5,o={pu,n:pu?pick(r,['Poliuretano PX-20','Fondo PU-310','Brillo PU-95']):pick(r,['Lasur AquaVeta','Barniz AquaMate 30','Lasur Interior Claro']),int:pu?1:r()<.5?1:0,tmin:pick(r,pu?[12,15,16]:[8,10,15]),rep:pick(r,[2,3,4]),vida:pick(r,[3,4,5]),rend:pick(r,[10,12,15]),lim:pu?'Disolvente de poliuretano':'Agua y jabón',manos:pick(r,[2,3]),hum:pick(r,[65,70,75])};
+ o.html=papel('',`<div class="ficha"><div class="fc">${o.n}<small>Ficha técnica (producto inventado)</small></div><table><tr><td>Uso</td><td>${pu?'Madera de interior':o.int?'Madera de interior y exterior':'Solo madera de exterior'}</td></tr><tr><td>Aplicación</td><td>${pu?'Pistola':'Brocha, rodillo o pistola'}</td></tr>${pu?`<tr><td>Mezcla</td><td>2:1 en peso, base y catalizador</td></tr><tr><td>Vida de la mezcla</td><td>${o.vida} horas a 20 ºC</td></tr>`:'<tr><td>Dilución</td><td>Listo para usar</td></tr>'}<tr><td>Manos</td><td>${o.manos}</td></tr><tr><td>Rendimiento</td><td>${o.rend} m² por litro y mano</td></tr><tr><td>Repintado</td><td>${o.rep} horas</td></tr><tr><td>Temperatura mínima</td><td>${o.tmin} ºC</td></tr><tr><td>Humedad máxima del aire</td><td>${o.hum} %</td></tr><tr><td>Limpieza</td><td>${o.lim}</td></tr></table></div>`);return o}
+function preguntasFicha(r){const L=[f=>{const t=f.tmin-ri(r,2,5);return Q(`Hoy hay <b>${t} ºC y un ${f.hum-15} % de humedad</b> en el taller. Según la ficha, ¿puedes aplicarlo?`,'No: hace demasiado frío',['No: hay demasiada humedad','Sí: las dos condiciones se cumplen','Sí, si das una mano más gruesa'],`Compara los dos datos con la ficha, uno por uno.`,`La ficha pide ${f.tmin} ºC como mínimo. La humedad sí está bien.`)},
+ f=>{const t=f.tmin+ri(r,3,7);return Q(`Hoy hay <b>${t} ºC y un ${f.hum+ri(r,6,12)} % de humedad</b>. Según la ficha, ¿puedes aplicarlo?`,'No: hay demasiada humedad',['No: hace demasiado frío','Sí: las dos condiciones se cumplen','Sí, si lo diluyes más'],'Compara los dos datos con la ficha, uno por uno.',`La ficha admite un ${f.hum} % como máximo.`)},
+ f=>{const h=ri(r,15,17)*60+pick(r,[0,15,30]),ok=hh(h+f.rep*60);return Q(`Acabas la primera mano a las <b>${hh(h)}</b>. ¿A partir de qué hora puedes dar la segunda?`,ok,[hh(h+f.rep*60-60),hh(h+f.rep*60+90),hh(h+30)],'Busca el repintado en la ficha.',`Repintado: ${f.rep} horas. ${hh(h)} + ${f.rep} h = ${ok}.`)},
+ f=>Q(f.int?'¿Sirve este producto para un <b>mueble de dormitorio</b>?':'¿Sirve este producto para un <b>mueble de dormitorio</b>?',f.int?'Sí: la ficha admite interior':'No: es solo para exterior',f.int?['No: es solo para exterior','No: le falta protección solar','Solo si se aplica con airless']:['Sí: la ficha admite interior','Sí, si se dan más manos','Solo si se aplica a brocha'],'Mira la primera línea de la ficha.',f.int?'La línea «Uso» incluye interior.':'La línea «Uso» dice que es solo para exterior. Hay que buscar otro.'),
+ f=>Q('Terminas. ¿Con qué <b>limpias los útiles</b>?',f.lim,f.pu?['Agua y jabón','Aceite de linaza','No hace falta limpiarlos']:['Disolvente de poliuretano','Aceite de linaza','Acetona pura'],'Está en la última línea.',`La ficha dice: ${f.lim.toLowerCase()}.`)];
+ const f1=fichaTec(r),f2=fichaTec(r),k=tomar(r,L,2);return [[f1,k[0](f1)],[f2,k[1](f2)]]}
+function genProd(r,E){const P=[],A=E.A,B=E.B,C=E.C;
+ const qA=A.ext?Q(`<b>${A.m}</b>, en ${matDe(A).replace('Madera','madera')}. ${A.c} ¿Qué producto eliges?`,'Lasur para exterior',['Barniz nitrocelulósico','Cera en pasta','Goma laca a muñequilla'],'Va fuera: tiene que aguantar agua y sol y dejar transpirar la madera.','El lasur entra en la madera, la deja transpirar y se repasa con un lijado suave y otra mano.')
+  :Q(`<b>${A.m}</b>, en ${matDe(A).replace('Madera','madera')}. ${A.c} ¿Qué producto eliges?`,A.dm?'Lasur al agua blanco, apto para interior':'Lasur al agua, apto para interior',['Barniz nitrocelulósico','Poliuretano de dos componentes con disolvente','Lasur solo para exterior'],'Piensa en qué usamos en el taller y por qué.','En clase se usa lasur al agua para interior: huele poco, no es inflamable y la brocha se limpia con agua.');
+ P.push(paso_(r,qA,'Encargo 1',vE(A,1)));
+ P.push(paso_(r,Q(`<b>${B.m}</b>, en ${matDe(B).replace('Madera','madera')}. ${B.c} ¿Qué acabado propones?`,PB[B.ok],B.no.map(k=>PB[k]),'Subraya lo que pide el cliente: resistencia, olor, tacto, época…',B.x),'Encargo 2',vE(B,1)));
+ const okC={alto:'Laca en alto brillo, pulida',satinado:'Laca satinada',mate:'Laca mate'}[C.br];
+ P.push(paso_(r,Q(`<b>${C.m}</b> en DM. ${C.c} ¿Qué acabado es?`,okC,[...['Laca en alto brillo, pulida','Laca satinada','Laca mate'].filter(x=>x!==okC),'Barniz transparente'],'Fíjate en cuánto tiene que reflejar.',{alto:'Para un efecto espejo hace falta alto brillo, con el DM sellado y un fondo perfecto.',satinado:'El satinado refleja suave y se limpia bien: es el más usado en mueble.',mate:'El mate dispersa la luz y no marca las huellas.'}[C.br]),'Encargo 3',vE(C,1)));
+ const f=tomar(r,FUN,4),sob=tomar(r,FUN.filter(x=>!f.includes(x)),2);P.push(multi_('¿Qué producto es?','Une cada descripción con su producto.',f,baraja(r,[...f,...sob].map(x=>x[1])),'Repasa qué hace cada producto y qué no hace.','Cada producto tiene su trabajo: ninguno sirve para todo.',vS(()=>DIB.capas({}),'Las capas de un acabado')));
+ preguntasFicha(r).forEach(([fi,q],i)=>P.push(paso_(r,q,'Leer la ficha técnica',()=>({html:fi.html,tit:'Ficha técnica'}))));
+ P.push(paso_(r,pick(r,BANCO_COLOR),'Color',vE(B,1)));P.push(paso_(r,pick(r,BANCO_CAPAS),'Las capas',vS(()=>DIB.capas({mudo:1}),'Corte de un acabado')));
+ P.push(paso_(r,pick(r,BANCO_PORO),'Poro y brillo',vS(DIB.brillo,'Tres niveles de brillo')));P.push(paso_(r,pick(r,BANCO_BARNIZ),'Barnices',vE(B)));return P}
+
+function genPrep(r,E){const P=[],con=pick(r,['pino','abeto']),fro=pick(r,['roble','haya','fresno','nogal']),R=['60-80','120-150','150-180','240-280','280-360','400-600'];
+ const it=tomar(r,[[`Madera de ${ESP[con][0].toLowerCase()}`,'120-150'],[`Madera de ${ESP[fro][0].toLowerCase()}`,'150-180'],['Entre manos, acabado mate a poro abierto','240-280'],['Entre manos, satinado fino','280-360'],['Fondo, antes de la laca en alto brillo','400-600']],4);
+ P.push(multi_('¿Qué grano?','Elige el grano final para cada caso.',it,R,'Coníferas, más basto que frondosas densas. Entre manos, más fino cuanto mejor sea el acabado.','El grano depende de la madera y del nivel de acabado que se quiera dar.',vE(E.A,1)));
+ P.push(orden_(r,PREP_ORD,'Antes de la primera mano','Ordena los pasos para preparar una madera con golpes.','Primero se repara, después se lija de grueso a fino y el polvo se quita al final.','Reparar, lijar sin saltos, limpiar y aplicar.',vE(E.A,1)));
+ P.push(orden_(r,TINTE_ORD,'Madera con color',`Ordena el proceso para teñir y barnizar una pieza de ${ESP[fro][0].toLowerCase()}.`,'El tinte va sobre la madera lijada, y nunca se deja sin proteger.','El tinte es la primera mano. Se prueba antes y se barniza después.',vE(E.B,1)));
+ tomar(r,BANCO_PREP,4).forEach((q,i)=>{const gr=/grano/.test(q.e);const h=ri(r,17,24),c=Object.assign({},q,{e:q.e.replace('{h}',h)});P.push(paso_(r,c,'Preparación',i%2&&!gr?vS(DIB.granos,'Los granos de lija'):vE(E.B,1)))});return P}
+
+function genMezcla(r,E){const P=[],A=E.A,C=E.C,c=(id,et,sol,u,tol)=>({id,et,sol,u,tol});const r2=v=>Math.round(v*100)/100;
+ {const n=ri(r,3,6),L=pick(r,[600,800,900,1000,1200]),a=pick(r,[250,300,350,400]),s=2*n*L*a/1e6;P.push(paso_(r,N(`Vas a acabar <b>${n} baldas de ${L} × ${a} mm</b> por las dos caras. No cuentes los cantos. ¿Cuántos metros cuadrados son?`,[c('s','Superficie',r2(s),'m²',.011)],`Pasa a metros: ${n1(L/1000)} × ${n1(a/1000)}. Después, por 2 caras y por ${n} baldas.`,`${n1(L/1000)} × ${n1(a/1000)} × 2 × ${n} = ${n1(r2(s))} m².`),'Medir la superficie',vE(A,1)))}
+ const man=pick(r,[2,3]),ren=pick(r,[10,12,15]),lit=A.sup*man/ren;
+ P.push(paso_(r,N(`Encargo 1: <b>${A.m.toLowerCase()}</b>, ${n1(A.sup)} m². Darás <b>${man} manos</b> de un lasur que rinde <b>${ren} m² por litro y mano</b>. ¿Cuántos litros necesitas?`,[c('l','Lasur',lit,'L',.011)],'Superficie × manos ÷ rendimiento.',`${n1(A.sup)} × ${man} = ${n1(r2(A.sup*man))} m²; entre ${ren} = ${coma(lit)} litros.`),'¿Cuánto lasur?',vE(A)));
+ {const b=pick(r,[.5,.75]),l=pick(r,[.9,1.1,1.3,1.6,1.9,2.2,2.4]),n=Math.ceil(l/b-1e-9);P.push(paso_(r,N(`Otro trabajo necesita <b>${n1(l)} litros</b> y el almacén solo tiene botes de <b>${n1(b)} litros</b>. ¿Cuántos botes pides?`,[c('b','Botes',n,'',.01)],'Divide y redondea siempre hacia arriba.',`${n1(l)} ÷ ${n1(b)} = ${coma(l/b)}: hacen falta ${n} botes.`),'¿Cuántos botes?',vS(DIB.manual,'')))}
+ const g=pick(r,[100,120,150]),m2=2,sc=C.sup,tot=Math.round(sc*g*m2);
+ P.push(paso_(r,N(`Encargo 3: <b>${C.m.toLowerCase()}</b>, ${n1(sc)} m². Darás <b>${m2} manos de laca de ${g} g/m²</b>. ¿Cuántos gramos de mezcla preparas?`,[c('g','Mezcla',tot,'g',1)],'Superficie × gramos por metro × manos.',`${n1(sc)} × ${g} × ${m2} = ${tot} g.`),'¿Cuánta laca?',vE(C)));
+ {const [a,b]=pick(r,[[2,1],[3,1],[4,1]]),u=ri(r,6,15)*20,t=u*(a+b);P.push(paso_(r,N(`Una mezcla de <b>${t} g</b> lleva base y catalizador en proporción <b>${a}:${b} en peso</b>. ¿Cuánto pones de cada uno?`,[c('a','Base',u*a,'g',1),c('b','Catalizador',u*b,'g',1)],`Suma las partes: ${a} + ${b} = ${a+b}. Divide el total entre ${a+b} y reparte.`,`${t} ÷ ${a+b} = ${u} g por parte. Base: ${u*a} g. Catalizador: ${u*b} g.`),'Base y catalizador',vE(C)))}
+ {const p=pick(r,[10,25,50]),b=ri(r,4,12)*100;P.push(paso_(r,N(`La ficha dice <b>«catalizar al ${p} %»</b>, en peso. Has puesto <b>${b} g de base</b>. ¿Cuánto catalizador añades?`,[c('c','Catalizador',b*p/100,'g',1)],'El porcentaje se calcula sobre la base, no sobre el total.',`El ${p} % de ${b} g son ${n1(b*p/100)} g.`),'Catalizar en tanto por ciento',vE(C)))}
+ {const h=ri(r,15,18)*60+pick(r,[10,20,35,50]),v=pick(r,[2,3,4]),ok=hh(h+v*60);P.push(paso_(r,Q(`Mezclas el poliuretano a las <b>${hh(h)}</b>. La vida de la mezcla es de <b>${v} horas</b>. ¿Hasta qué hora puedes aplicarlo?`,ok,[hh(h+v*60+60),hh(h+v*60-60),'Hasta que se vea espeso'],'Cuenta desde que echas el catalizador.',`${hh(h)} + ${v} horas = ${ok}. Después no sirve, aunque parezca líquido.`),'El reloj de la mezcla',vE(C)))}
+ {const h=pick(r,[480,510,540]),n=3,s=pick(r,[2,3]),d=pick(r,[20,30]),ok=hh(h+(n-1)*(d+s*60));P.push(paso_(r,Q(`Empiezas la primera mano a las <b>${hh(h)}</b>. Cada mano lleva <b>${d} minutos</b> y hay que esperar <b>${s} horas</b> entre una y otra. ¿A qué hora <b>empiezas la tercera</b>?`,ok,[hh(h+n*(d+s*60)),hh(h+(n-1)*s*60),hh(h+(d+s*60))],'Antes de la tercera hay dos manos y dos esperas.',`2 × (${d} min + ${s} h) = ${hh(2*(d+s*60)).replace('h','').replace(/^0/,'')} horas. Empiezas a las ${ok}.`),'Planificar las manos',vE(A)))}
+ return P}
+
+function genAplica(r,E){const P=[],ks=tomar(r,['aero','hvlp','airless','airmix'],2);if(!ks.includes('airless')&&!ks.includes('airmix'))ks[1]=pick(r,['airless','airmix']);
+ ks.forEach(k=>P.push(paso_(r,Q('Mira el dibujo. ¿Qué sistema de aplicación es?',SISN[k],Object.keys(SISN).filter(x=>x!==k).map(x=>SISN[x]),SISP[k],SISX[k]),'Reconocer el sistema',vS(()=>DIB.sistema(k,{mudo:1}),'¿Qué sistema es?'))));
+ {const i=tomar(r,[0,1,2,3,4,5],4).sort();P.push(multi_('La pistola de vaso','Di qué es cada número del dibujo.',i.map(x=>['Número '+(x+1),PARTESP[x]]),baraja(r,PARTESP),'El vaso, arriba; delante, la boquilla; detrás, abanico y producto; en el mango, el aire.','Tres mandos: abanico, producto y aire.',vS(()=>DIB.pistola({mudo:1}),'Pistola de vaso')))}
+ tomar(r,SITUA,2).forEach(q=>P.push(paso_(r,q,'Elegir el sistema',vC('s'))));
+ {const a=ri(r,2,6),n=a*100+pick(r,[9,11,13,15,17]);P.push(paso_(r,N(`Esta boquilla airless lleva el número <b>${n}</b>. ¿Qué ancho de abanico da a 30 cm?`,[{id:'w',et:'Abanico',sol:a*5,u:'cm',tol:.1}],'La primera cifra, multiplicada por 5.',`${a} × 5 = ${a*5} cm. Las dos últimas cifras son el agujero: 0,0${String(n%100).padStart(2,'0')} pulgadas.`),'Leer la boquilla airless',vS(()=>DIB.boquilla(n,{mudo:1}),'Boquilla '+n)))}
+ P.push(r()<.5?orden_(r,AIRL_ORD,'Airless con seguridad','La boquilla del airless se ha atascado. Ordena los pasos antes de tocarla.','Nunca se toca la boquilla con presión dentro.','Apagar, seguro, descargar y solo entonces desmontar. Así se evita una inyección en la piel.',vS(()=>DIB.sistema('airless'),'Equipo airless')):paso_(r,BANCO_AIRLESS[0],'Airless con seguridad',vS(()=>DIB.sistema('airless'),'Equipo airless')));
+ P.push(orden_(r,LIMP_ORD,'Limpiar la pistola','Ordena la limpieza de la pistola de vaso al acabar.','Lo primero es dejarla sin presión; lo último, engrasar.','Sin aire, sin producto, desmontada, limpia, seca y engrasada.',vS(()=>DIB.pistola(),'Pistola de vaso')));
+ P.push(paso_(r,pick(r,[...BANCO_TEC,...BANCO_AIRLESS.slice(1)]),'Técnica',vS(()=>DIB.sistema('aero'),'')));
+ P.push(paso_(r,pick(r,BANCO_CAB),'La cabina y los útiles',vC('c')));return P}
+
+function genLaca(r,E){const P=[],C=E.C,v=vE(C),vc=vE(C,1);
+ P.push(orden_(r,LACA_ORD,'Lacar un mueble de DM','Ordena el proceso de un lacado <b>satinado</b>.','Primero se sella el DM; el color va al final.','Sellar, dar fondo, lijar y lacar. El canto del DM se sella dos veces.',vc));
+ P.push(orden_(r,BRILLO_ORD,'Alto brillo pulido','Ordena el proceso de un lacado en <b>alto brillo</b>, desde el sellado hasta el último pulimento.','Del fondo a la laca; después se espera, se lija cada vez más fino y se pule.','Plano perfecto, laca, curado, lija 1200-1500 y 2000, pulimento de corte y abrillantador.',v));
+ const it=tomar(r,PULI,4);P.push(multi_('Granos y pulimentos','¿Qué usas para cada cosa?',it,baraja(r,PULI.map(x=>x[1])),'De más basto a más fino: lija, pulimento de corte y abrillantador.','Cada paso solo borra las marcas del anterior.',vS(()=>{const s=DIB.pulido();return s.replace(/>\d · [^<]*</g,'><').replace(/>(disco de lija|disco fino|lana|espuma|plano, pero rayado|rayas mínimas)</g,'><')},'Lo que cambia en la laca al pulir')));
+ const alt=BANCO_LACA.filter((q,i)=>i>=5&&i<=13),sop=BANCO_LACA.filter(q=>!alt.includes(q)),L=[...tomar(r,alt,3),...tomar(r,sop,2)];
+ baraja(r,L).forEach((q,i)=>P.push(paso_(r,q,'Lacado',i%2?v:vS(DIB.brillo,'Mate, satinado y alto brillo'))));return P}
+
+function genDefec(r,E){const P=[],K=baraja(r,Object.keys(DEF)),sd=k=>semilla(k)%4+1,dib=(k,s)=>vS(()=>DIB.defecto(k,s),'Defecto visto de cerca');const s=ri(r,1,40);
+ for(const k of K.slice(0,3)){const no=tomar(r,Object.keys(DEF).filter(x=>x!==k),3);P.push(paso_(r,Q('Mira la superficie. ¿Qué defecto es?',DEF[k][0],no.map(x=>DEF[x][0]),'Compara el dibujo con los del documento: ¿relieve, agujeros, niebla, rayas?',`${DEF[k][0]}. ${DEF[k][3]}`),'Reconocer el defecto',dib(k,s)))}
+ for(const [k,j,t,e] of [[K[3],1,'La causa','¿Cuál es la causa más probable?'],[K[4],2,'El arreglo','¿Cómo lo arreglas?']]){const no=tomar(r,Object.keys(DEF).filter(x=>x!==k),3);P.push(paso_(r,Q(`Este defecto es <b>${DEF[k][0].toLowerCase()}</b>. ${e}`,DEF[k][j],no.map(x=>DEF[x][j]),DEF[k][3],`${DEF[k][3]} Causa: ${DEF[k][1].toLowerCase()}. Arreglo: ${DEF[k][2].charAt(0).toLowerCase()+DEF[k][2].slice(1)}.`),t,dib(k,s+1)))}
+ {const k=K.slice(5,8);P.push(multi_('Cada defecto, su causa','Une cada defecto con su causa más probable.',k.map(x=>[DEF[x][0],DEF[x][1]]),baraja(r,[...k,K[8]].map(x=>DEF[x][1])),'Piensa si el fallo viene de la mano, del aire, del ambiente o de la preparación.','Antes de repetir, se busca la causa.',dib(k[0],s+2)))}
+ P.push(paso_(r,pick(r,CASOS),'Caso práctico',vE(E.B)));return P}
+const GEN={cal:genCal,prod:genProd,prep:genPrep,mezcla:genMezcla,aplica:genAplica,laca:genLaca,defec:genDefec};
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const dlP=(window.claude&&claude.use)?claude.use('downloads'):Promise.resolve(null);
+let G=null,REV=false;
+const pad=n=>String(n).padStart(2,'0');
+function nuevo(){return {fase:'inicio',nombre:'',q:{},a:{},nf:{},ip:{},st:{},ins:{},msg:null,rec:{},vb:null,P:{}}}
+/* como un examen: 50 cuestiones de 0,2 puntos; cuenta la primera respuesta (en las de varias partes, la proporción acertada) */
+function ptsF(k){const q=G.q[k]||{};return Object.keys(q).reduce((a,i)=>a+q[i],0)/TOTC*10}
+const maxF=k=>NUMC[k]/TOTC*10,hechasF=k=>Object.keys(G.q[k]||{}).length,KF=Object.keys(NUMC);
+function nota(){return Math.round(KF.reduce((a,k)=>a+ptsF(k),0)*100+1e-7)/100}
+const posible=()=>KF.reduce((a,k)=>a+hechasF(k),0)/TOTC*10;
+const apto=()=>nota()>=5;
+function registra(frac){const f=G.fase,i=G.ip[f];if(f==='cal'||!NUMC[f])return;G.q[f]=G.q[f]||{};if(G.q[f][i]===undefined){G.q[f][i]=frac*(G.a[f+'|'+i]?.5:1);autoGuarda()}}
+const contada=()=>{const q=G.q[G.fase];return !!(q&&q[G.ip[G.fase]]!==undefined)};
+const VECES={};function cuentaIntento(n){const k='intentos-'+JUEGO+':'+normal(n);let v=VECES[k]||0;try{v=Math.max(v,+localStorage.getItem(k)||0)}catch(e){}v++;VECES[k]=v;try{localStorage.setItem(k,v)}catch(e){}return v}
+const generaP=(n,i,v)=>{const P={};const E=encargos(normal(n),i,v);P.enc=E;for(const f of ORDEN){const L=GEN[f](rngDe(n,i,f),E);L.push({t:'finfase'});P[f]=L}return P};
+function genera(){G.P=generaP(G.nombre,G.intento,G.vez)}
+function empieza(n,gi,gv){G.nombre=n.trim().replace(/\s+/g,' ');G.intento=gi||1+Math.floor(Math.random()*999999);G.vez=gv||cuentaIntento(n);G.t0=Date.now();genera();for(const f of ORDEN){G.ip[f]=0}G.fase='cal';G.st={};G.msg=null;G.vb=null;pinta()}
+const paso=()=>{const L=G.P[G.fase];return L?L[G.ip[G.fase]]:null};
+function msgM(t,frac){const ya=contada();if(frac!==undefined)registra(frac);G.msg=[t+(G.fase!=='cal'&&frac!==undefined&&!ya?` <b>${frac>0?'Cuenta '+Math.round(frac*100)+' %.':'Esta cuestión no puntúa.'}</b> Corrígelo para seguir.`:''),'mal']}
+function hecho(exp){registra(1);G.st.hecho=true;G.msg=[exp||'Correcto.','bien'];autoGuarda();pinta();setTimeout(()=>{const b=$('[data-a="sig"]');if(b)b.focus()},30)}
+function siguiente(){const L=G.P[G.fase];G.ip[G.fase]++;G.st={};G.msg=null;G.vb=null;
+ if(G.ip[G.fase]>=L.length){const i=ORDEN.indexOf(G.fase);if(i<ORDEN.length-1){G.fase=ORDEN[i+1];G.ip[G.fase]=G.ip[G.fase]||0}else{G.fase='fin';emitir()}}
+ autoGuarda();pinta();$('#der').scrollTop=0}
+
+/* ---------- pantalla ---------- */
+function MSG(){return G.msg?`<div class="msg ${G.msg[1]}" role="status">${G.msg[0]}</div>`:''}
+const notaH=()=>G.fase==='inicio'||G.fase==='prof'?'—':G.fase==='fin'?coma(nota()):coma(nota())+`<small style="font-size:14px;color:var(--ink2)"> de ${coma(posible(),1)} jugados</small>`;
+function pinta(){const f=G.fase,ix=FASES.findIndex(x=>x[0]===f);
+ $('#etapas').innerHTML=FASES.map((x,i)=>`<span class="${i<ix?'hecho':i===ix?'ya':''}">${x[1]}</span>`).join('');$('#nota').innerHTML=notaH();
+ $('#app').className=f==='fin'||f==='prof'?'ancho':'';
+ pintaVis();
+ $('#der').innerHTML=(REV&&f!=='prof'?revBarra():'')+barraG(f)+(f==='inicio'?pInicio():f==='fin'?pFin():f==='prof'?pProf():pPaso())}
+function visActual(){const p=paso();if(G.fase==='inicio')return {html:portada(),tit:''};if(!p)return {html:''};
+ if(p.t==='finfase')return {html:resumenFase(G.fase,true)};
+ return p.vis?p.vis():{html:''}}
+function pintaVis(){const v=visActual(),h=$('#hoja');if(!v)return;
+ if(v.tres&&T3.ok){const t=v.tres;try{if(!(T3.vista&&T3.vista.vivo&&T3.vista.key===t.key&&h.contains(T3.vista.cv))){if(T3.vista)T3.vista.parar();h.className='tres';T3.vista=t3Montar(h,t);syncVista()}else syncVista();
+  $('#vtabs').innerHTML=`<span class="tit">${esc(v.tit||'')}</span><span class="zoom">${Object.keys(t.presets||{}).map(k=>`<button data-a="t3p" data-v="${esc(k)}">${esc(k)}</button>`).join('')}</span>`;return}catch(e){T3.ok=false;console.warn('3D desactivado',e)}}
+ if(T3.vista){T3.vista.parar();T3.vista=null}
+ h.className=v.html!==undefined&&!v.svg?'html':'';
+ $('#vtabs').innerHTML=`<span class="tit">${esc(v.tit||'')}</span>`+(v.svg&&!v.nz?`<span class="zoom"><button data-a="zoom" data-v="1" aria-label="Acercar">+</button><button data-a="zoom" data-v="-1" aria-label="Alejar">−</button><button data-a="zoom" data-v="0">Ajustar</button></span>`:'');
+ h.innerHTML=v.svg||v.html||'';aplicaVb()}
+/* lleva al 3D lo que se ha encontrado o pulsado en el paso actual */
+function syncVista(){}
+function aplicaVb(){const sv=$('#hoja > svg');if(sv)sv.setAttribute('viewBox',(G.vb||[0,0,VW,VH]).map(F).join(' '))}
+function zoom(k,px=.5,py=.5){const v=G.vb?[...G.vb]:[0,0,VW,VH];if(k===0){G.vb=null;aplicaVb();return}const f=k>0?.72:1/.72,w=Math.min(VW,v[2]*f),h=w*VH/VW,cx=v[0]+v[2]*px,cy=v[1]+v[3]*py;G.vb=w>=VW?null:[Math.max(0,Math.min(VW-w,cx-w*px)),Math.max(0,Math.min(VH-h,cy-h*py)),w,h];aplicaVb()}
+
+const INS={cal:'Cinco preguntas rápidas para entrar en materia. <b>No cuentan para la nota.</b>',
+ prod:'Recibes tus <b>tres encargos</b>. Eliges el producto de cada uno, lees fichas técnicas y repasas qué hace cada capa.',
+ prep:'Antes de abrir el bote: <b>granos, masilla, repelo, humedad y tinte</b>.',
+ mezcla:'Las cuentas de verdad: <b>superficie, litros, gramos, catalizador y horas</b>. Ten a mano la calculadora, papel y lápiz.',
+ aplica:'Todos los sistemas, <b>de la brocha al airless</b>: reconocerlos, elegirlos, usarlos con seguridad y limpiarlos.',
+ laca:'El acabado del mueble moderno: <b>lacado satinado y alto brillo</b>, con sus lijas y sus pulimentos.',
+ defec:'Algo ha salido mal. <b>Reconoce el defecto, busca la causa y elige el arreglo.</b>'};
+function pPaso(){const p=paso(),f=G.fase,L=G.P[f],i=G.ip[f],tot=L.length-1;if(!p)return '';
+ let o='';if(!G.ins[f]&&p.t!=='finfase')o+=`<div class="por grande"><b class="t">${FASES.find(x=>x[0]===f)[1]}</b>${INS[f]}<br><span class="ayu" style="font-size:15px">${f==='cal'?'Responde con tranquilidad.':`Son ${NUMC[f]} cuestiones de 0,2 puntos. <b>Cuenta tu primera respuesta</b>, como en un examen. Si fallas, te explico por qué y lo corriges para seguir. Con «Ayuda», la cuestión vale la mitad.`}</span><button class="x" data-a="insX" aria-label="Cerrar instrucciones">×</button></div>`;
+ if(p.t==='finfase')return o+resumenFase(f,false);
+ o+=`<div class="paso">${FASES.find(x=>x[0]===f)[1]} · cuestión ${i+1} de ${tot}${G.ins[f]?` · <a href="#" data-a="insO" style="color:var(--ink2)">instrucciones</a>`:''}</div><h2>${esc(p.tit||'')}</h2>`;
+ if(p.t==='demo')return o+`<div class="por"><b class="t">Ejemplo resuelto</b>No cuenta para la nota.</div>${p.html}<div class="fila" style="margin-top:12px"><button class="pri" data-a="sig">Entendido, empiezo</button></div>`;
+ if(p.enun)o+=`<p class="enun">${p.enun}</p>`;
+ o+=({elige:cElige,num:cNum,multi:cMulti,orden:cOrden}[p.t]||(()=>''))(p);
+ o+=MSG();
+ if(!G.st.hecho&&f!=='cal'&&!contada()&&!(p.t==='num'&&G.nf[f+'|'+i]))o+=`<div class="fila" style="margin:10px 0 0"><button class="sec" data-a="ayuda" ${G.a[f+'|'+i]?'disabled':''}>${G.a[f+'|'+i]?'Ayuda usada: vale la mitad':'Ayuda (la cuestión pasa a valer la mitad)'}</button></div>`;
+ if(G.st.hecho)o+=`<div class="fila" style="margin-top:8px"><button class="pri" data-a="sig">Siguiente →</button></div>`;
+ return o}
+function cElige(p){const st=G.st,ops=p.ops;return `<div class="ops">${ops.map((t,i)=>{const fu=(st.fuera||[]).includes(i),mal=(st.mal||[]).includes(i),bien=st.hecho&&i===st.ok;return `<button class="op${mal?' mal':''}${bien?' bien':''}" data-a="op" data-v="${i}" ${st.hecho||fu?'disabled':''}${fu?' style="opacity:.4;text-decoration:line-through"':''}><i>${'ABCDEFGH'[i]}</i><span>${esc(t)}</span></button>`}).join('')}</div>`}
+function cNum(p){const st=G.st;st.ok=st.ok||{};return p.campos.map(c=>{const ok=st.ok[c.id],v=ok?n1(c.sol):(st.v&&st.v[c.id])||'';return `<div class="campo"><label for="nf-${c.id}">${esc(c.et)}</label><input id="nf-${c.id}" data-nf="${c.id}" inputmode="decimal" autocomplete="off" class="${ok?'ok':st.mal&&st.mal[c.id]?'mal':''}" value="${esc(ok?(st.v&&st.v[c.id])||n1(c.sol):v)}" ${ok?'readonly':''}><span>${esc(c.u||'')}</span></div>`}).join('')+(st.hecho?'':`<p class="ayu">Escribe el número y pulsa <b>Intro</b> (o la tecla de tabulación). La coma o el punto valen como separador decimal.</p>`)}
+function cMulti(p){const st=G.st;st.ok=st.ok||{};st.v=st.v||{};return p.items.map((it,i)=>`<div class="sel2${p.items[0].ops.length>8?' largo':''}"><label for="mi${i}"><b>${esc(it.et)}</b></label><select id="mi${i}" data-mi="${i}" class="${st.ok[i]?'ok':st.mal&&st.mal[i]?'mal':''}" ${st.ok[i]?'disabled':''}><option value="">Elige…</option>${it.ops.map(o=>`<option ${st.v[i]===o?'selected':''}>${esc(o)}</option>`).join('')}</select></div>`).join('')+(st.hecho?'':`<div class="fila"><button class="pri" data-a="mcomp">Comprobar</button></div>`)}
+function cOrden(p){const st=G.st;st.o=st.o||[...p.items];return `<div class="ord">${st.o.map((id,i)=>`<div${st.sitio&&st.sitio[i]?' style="border-color:var(--ve)"':''}><b>${i+1}</b><span>${esc(p.nom(id))}</span>${st.hecho?'':`<button data-a="oup" data-v="${i}" aria-label="Subir" ${i?'':'disabled'}>▲</button><button data-a="odn" data-v="${i}" aria-label="Bajar" ${i<st.o.length-1?'':'disabled'}>▼</button>`}</div>`).join('')}</div>${st.hecho?'':'<div class="fila"><button class="pri" data-a="ocomp">Comprobar</button></div>'}`}
+function resumenFase(f,vis){const i=ORDEN.indexOf(f),sig=ORDEN[i+1],c=f==='cal';if(vis)return papel(c?'Calentamiento terminado':'Fase terminada: '+NOMF[f],c?'<p>Ahora empieza lo que cuenta para la nota.</p>':`<p style="font-size:22px">Has conseguido <b>${coma(ptsF(f))}</b> de ${coma(maxF(f))} puntos.</p>${listaFallos(f)}`);
+ return `<h2>${c?'Calentamiento terminado':'Fase terminada'}</h2>${c?'<p class="ins">Ahora empiezan las 50 cuestiones que cuentan para la nota.</p>':`<p class="enun">${NOMF[f]}: <b>${coma(ptsF(f))}</b> de ${coma(maxF(f))} puntos.</p>`}<div class="fila"><button class="pri" data-a="sig">${sig?'Seguir: '+(FASES.find(x=>x[0]===sig)[1]):'Ver el certificado'}</button></div>`}
+function listaFallos(f){const q=G.q[f]||{},L=(G.P[f]||[]).map((p,i)=>q[i]!==undefined&&q[i]<1?`<li>${esc(p.tit)}${q[i]>0?' (en parte)':''}</li>`:'').filter(Boolean);return L.length?`<p><b>Para repasar</b> (documento, ${APART[f]}):</p><ul>${L.join('')}</ul>`:'<p><b>Todo bien a la primera.</b></p>'}
+
+/* ---------- comprobaciones ---------- */
+function numDe(t){const v=parseFloat(String(t).trim().replace(/\s/g,'').replace(',','.'));return isFinite(v)?v:null}
+function compNum(id,val){const p=paso(),c=p.campos.find(x=>x.id===id),st=G.st;if(!c||(st.ok&&st.ok[id])||st.ult===id+'='+val)return;st.ult=id+'='+val;st.v=st.v||{};st.v[id]=val;st.mal=st.mal||{};if(!String(val).trim())return;const v=numDe(val);if(v===null){st.mal[id]=true;G.msg=['Escribe un número.','mal'];pinta();return}
+ const bien=Math.abs(v-c.sol)<=c.tol+1e-9,k=G.fase+'|'+G.ip[G.fase],nf=G.nf[k]=G.nf[k]||{};if(G.fase!=='cal'&&nf[id]===undefined)nf[id]=bien;
+ if(p.campos.every(x=>nf[x.id]!==undefined))registra(p.campos.filter(x=>nf[x.id]).length/p.campos.length);else autoGuarda();
+ if(bien){st.ok[id]=true;st.mal[id]=false;G.msg=null;if(p.campos.every(x=>st.ok[x.id]))return hecho(p.exp);pinta();return}
+ st.mal[id]=true;G.msg=['No es correcto: este dato ya no puntúa. Pista: '+p.pista,'mal'];pinta();setTimeout(()=>{const e=$('#nf-'+id);if(e){e.focus();e.select()}},20)}
+function compElige(i){const p=paso(),st=G.st;if(st.hecho||(st.fuera||[]).includes(i))return;if(i===p.sol){st.ok=i;return hecho(p.exp)}st.mal=[...new Set([...(st.mal||[]),i])];msgM('No es correcto. Pista: '+p.pista,0);pinta()}
+function compMulti(){const p=paso(),st=G.st;if(p.items.some((it,i)=>!st.ok[i]&&!st.v[i])){G.msg=['Elige una opción en cada casilla antes de comprobar.','mal'];pinta();return}st.mal={};let b=0;p.items.forEach((it,i)=>{if(st.ok[i]||st.v[i]===it.sol){st.ok[i]=true;b++}else st.mal[i]=true});
+ if(b===p.items.length)return hecho(p.exp);msgM(`Hay ${p.items.length-b} mal. Pista: ${p.pista}`,b/p.items.length);pinta()}
+function compOrden(){const p=paso(),st=G.st,ob=[...p.items].map(p.val).sort((a,b)=>a-b),b=st.o.filter((id,i)=>p.val(id)===ob[i]).length;st.sitio=st.o.map((id,i)=>p.val(id)===ob[i]);if(b===st.o.length)return hecho(p.exp);msgM(`En su sitio: ${b} de ${st.o.length}. Pista: ${p.pista}`,b/st.o.length);pinta()}
+function pintaPanel(){$('#der').innerHTML=(REV?revBarra():'')+barraG(G.fase)+pPaso();$('#nota').innerHTML=notaH()}
+function usarAyuda(){const p=paso(),st=G.st,k=G.fase+'|'+G.ip[G.fase];if(st.hecho||G.a[k]||contada())return;G.a[k]=1;
+ if(p.t==='elige'&&p.ops.length>2)st.fuera=baraja(Math.random,p.ops.map((_,i)=>i).filter(i=>i!==p.sol)).slice(0,2);
+ if(p.t==='orden'){const s=[...p.items].sort((a,b)=>p.val(a)-p.val(b));G.msg=[`Pista: ${p.pista} El primero es «${esc(p.nom(s[0]))}» y el último, «${esc(p.nom(s[s.length-1]))}».`,'bien']}
+ else if(p.t==='multi')G.msg=[`Pista: ${p.pista} «${esc(p.items[0].et)}» es «${esc(p.items[0].sol)}».`,'bien'];
+ else G.msg=['Pista: '+p.pista+(st.fuera?' Además, he tachado dos opciones.':''),'bien'];autoGuarda();pinta()}
+const AUTORIA='© 2026 Gustavo Hernández Sánchez. Uso educativo libre y gratuito citando al autor. No se permite el uso comercial ni retirar esta mención.';
+function portada(){return papel('',`<div style="text-align:center"><div style="font:700 44px Barlow Condensed,Arial;line-height:1">${TITULO}</div><div style="font:600 24px Barlow Condensed,Arial;color:#55615B;margin:4px 0 14px">${SUBT}</div><div style="max-width:560px;margin:0 auto">${svgDe(DIB.brillo(),'style="width:100%;height:auto"')}</div><p style="margin:10px 0 0;font-size:15px">Un mueble con lasur, uno con la veta vista y uno lacado. ¿Quedarán perfectos?</p><p style="font-size:13px;color:#55615B">Autor: Gustavo Hernández Sánchez</p></div>`)}
+function pInicio(){return `<h2>${TITULO}: ${SUBT}</h2><p class="ins">Recibes tres encargos y los llevas de la madera sin acabar a la entrega: eliges el producto, preparas la superficie, haces las cuentas, aplicas, lacas, pules y resuelves los defectos.</p>
+ <div class="por"><b class="t">Cuenta como un examen</b>50 cuestiones de 0,2 puntos. Todo bien es un 10; la mitad, un 5. <b>Vale tu primera respuesta.</b> Si fallas, ves la explicación y lo corriges para seguir. Pedir ayuda deja esa cuestión en la mitad.</div>
+ <div class="por"><b class="t">Importante</b>Cada alumno recibe encargos, medidas, defectos y preguntas distintos, y cambian cada vez que empiezas. Las respuestas de un compañero no te sirven.</div>
+ <div style="border:2px solid var(--ve);border-radius:8px;padding:10px 14px;margin:0 0 12px;font-size:15px;line-height:1.5"><b style="font-size:17px">🧰 Antes de empezar, ten a mano</b><br>• <b>Calculadora, papel y lápiz.</b><br>• <b>Haber estudiado el documento</b> «Acabados de la madera».<br>• <b>Tiempo</b>: alrededor de una hora. La partida se guarda y puedes seguir otro día.</div>
+ ${MSG()}<label class="et" for="nom">Nombre y apellidos</label><input class="txt" id="nom" autocomplete="off" placeholder="Saldrán en tu certificado"><div class="fila"><button class="pri" data-a="empezar">Empezar</button><button class="sec" data-a="gcont">Continuar partida</button></div>
+ <div style="border:2px solid #c8891e;background:#fff6e0;color:#3a2a10;border-radius:8px;padding:10px 14px;margin:12px 0;font-size:15px;line-height:1.45"><b style="font-size:17px">💾 Puedes dejarlo y seguir otro día</b><br><b>En este mismo ordenador:</b> la partida se guarda sola. Al volver, escribe tu nombre y pulsa «Continuar partida».<br><b>En otro ordenador:</b> antes de irte pulsa «Guardar en un archivo» y llévate el archivo. En el otro ordenador pulsa «Continuar partida» y elígelo.</div>
+ <p class="ayu" style="margin:10px 0">${AUTORIA}</p>
+ <div class="banda" style="margin-top:14px">Las fases</div><table><tr><td>Calentamiento</td><td>Cinco preguntas. Sin nota.</td><td></td></tr>${KF.map((k,i)=>`<tr><td>${i+1} · ${NOMF[k]}</td><td>${NUMC[k]} cuestiones</td><td class="n">${coma(maxF(k),1)}</td></tr>`).join('')}<tr><td><b>Total</b></td><td><b>50 cuestiones</b></td><td class="n"><b>10</b></td></tr></table>
+ <p class="ins" style="margin-top:8px">Es <b>apto</b> desde el 5. Puedes repetirlo cuantas veces quieras: te tocarán otros encargos.</p>`}
+function pFin(){const ap=apto();return `<h2>Encargos entregados</h2><div class="por" style="border-color:${ap?'var(--ve)':'var(--ro)'}"><b class="t" style="color:${ap?'var(--ve)':'var(--ro)'}">${ap?'Apto':'Todavía no apto'}</b>${ap?'Sabes elegir, preparar, aplicar y corregir un acabado.':'Hace falta un 5. Repasa los apartados que te señalo y vuelve a intentarlo: te tocarán otros encargos.'}</div><p class="ins"><b>${esc(G.nombre)}</b> · Nota <b>${coma(nota())}</b> · Intento <b>${G.vez||'—'}</b>${G.mins?` · Tiempo <b>${G.mins} min</b>`:''}</p>${G.cert?`<div class="fila" style="margin:4px 0 6px;gap:8px"><button class="pri" data-a="desc">Descargar certificado (PDF)</button><button class="sec" data-a="otra">Volver a empezar</button></div><p class="ayu" style="margin:0 0 10px">Súbelo a la tarea de Classroom. Si no se descarga, haz una captura de esta pantalla.</p>${MSG()}<img class="cert" src="${G.cert.img}" alt="Certificado de ${esc(G.nombre)}"><span class="cod">${G.cert.cod}</span>`:`<p class="ayu">Preparando el certificado…</p>${MSG()}<button class="sec" data-a="otra">Volver a empezar</button>`}
+ <div class="banda">Qué repasar en el documento</div><table>${KF.map(k=>{const q=G.q[k]||{},L=(G.P[k]||[]).map((p,i)=>q[i]!==undefined&&q[i]<1?esc(p.tit):'').filter(Boolean);return `<tr><td><b>${NOMF[k]}</b></td><td class="n">${coma(ptsF(k))} / ${coma(maxF(k))}</td><td>${L.length?[...new Set(L)].join(', ')+` <span class="ayu">(${APART[k]})</span>`:'Todo bien a la primera'}</td></tr>`}).join('')}</table><p class="ayu">${AUTORIA}</p>`}
+
+/* ---------- certificado ---------- */
+async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const firma=async(n,d)=>(await sha(SECRETO+'|'+normal(n)+'|'+d)).slice(0,8).toUpperCase();
+const HIST={};function historial(n,rec){const k='historial-'+JUEGO+':'+normal(n);let L=HIST[k]||[];try{const g=JSON.parse(localStorage.getItem(k)||'[]');if(Array.isArray(g)&&g.length>=L.length)L=g}catch(e){}L=L.filter(r=>r.v!==rec.v);L.push(rec);L.sort((a,b)=>a.v-b.v);HIST[k]=L;try{localStorage.setItem(k,JSON.stringify(L))}catch(e){}return L}
+function centro(){try{const c=new URLSearchParams(location.search).get('c');return c?c.replace(/[<>&"'`]/g,'').replace(/\s+/g,' ').trim().slice(0,60):''}catch(e){return ''}}
+async function emitir(){const d=new Date(),f=`${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}${pad(d.getHours())}${pad(d.getMinutes())}`,mins=Math.max(1,Math.round((Date.now()-G.t0)/60000));G.mins=mins;
+ const datos=[Math.round(nota()*100),...KF.map(k=>Math.round(ptsF(k)*100)),Object.keys(G.a).length,G.intento,G.vez,mins,f].join('-'),cod=REV?'REVISIÓN DEL PROFESOR · SIN VALIDEZ':`${datos}-${await firma(G.nombre,datos)}`;
+ G.hist=historial(G.nombre,{v:G.vez,n:nota(),m:mins,f:`${pad(d.getDate())}/${pad(d.getMonth()+1)}`});
+ const ims=[];for(const k of['A','B','C']){let im=null;try{if(T3.ok){const h=document.createElement('div');h.style.cssText='position:fixed;left:-3000px;top:0;width:760px;height:620px';document.body.appendChild(h);const V=t3Montar(h,vistaMueble(G.P.enc[k],0));const u=V.foto('Tres cuartos');V.parar();h.remove();if(u){im=new Image();im.src=u;await im.decode()}}}catch(e){im=null}ims.push(im)}
+ G.cert={cod,img:lienzo(d,cod,mins,ims).toDataURL('image/jpeg',.9)};pinta()}
+function lienzo(d,cod,mins,ims){const C=document.createElement('canvas');C.width=1684;C.height=1190;const x=C.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,1684,1190);x.fillStyle='#1C2B28';x.fillRect(0,0,1684,110);
+ const t=(s,a,b,f,col='#17201C',al='left')=>{x.fillStyle=col;x.font=f;x.textAlign=al;x.fillText(s,a,b)},B='Barlow,Arial,sans-serif',N='"IBM Plex Mono",monospace',D='"Barlow Condensed",Arial,sans-serif';
+ t(TITULO+' · '+SUBT,50,72,'700 42px '+D,'#fff');t(centro()||'IES Virgen de la Esperanza',1634,70,'500 24px '+B,'#CFE0DA','right');
+ t(G.nombre,50,170,'600 42px '+B);t(`${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()} · ${pad(d.getHours())}:${pad(d.getMinutes())}h · ${mins} min de juego · Intento ${G.vez}`,50,208,'500 23px '+B,'#55615B');
+ const CORTO={prod:'Productos',prep:'Preparación',mezcla:'Mezcla',aplica:'Aplicación',laca:'Lacado',defec:'Defectos'};KF.forEach((k,i)=>{const X=50+i*215,w=195,p=ptsF(k)/maxF(k);t(CORTO[k],X,254,'500 20px '+B,'#55615B');t(coma(ptsF(k)),X,296,'600 32px '+N);t('de '+coma(maxF(k),1),X+w,296,'500 18px '+B,'#55615B','right');x.fillStyle='#E3E7E4';x.fillRect(X,308,w,10);x.fillStyle=p>=.5?'#2E8B57':'#C0692B';x.fillRect(X,308,w*p,10)});
+ {const ap=apto(),cx=1500,cy=226,R=84,oro=ap?'#C79A1E':'#B9C2BD';x.save();
+  if(ap){for(const sd of[-1,1])for(let i=0;i<10;i++){const a=Math.PI/2+sd*(.3+i*.265),px=cx+(R+13)*Math.cos(a),py=cy+(R+13)*Math.sin(a);for(const tl of[-.55,.55]){x.save();x.translate(px,py);x.rotate(a-sd*Math.PI/2+tl*sd);x.beginPath();x.ellipse(0,0,18,6.6,0,0,7);x.fillStyle=tl<0?'#D9B23A':'#B88A12';x.fill();x.restore()}}
+   x.strokeStyle='#B88A12';x.lineWidth=3;x.beginPath();x.arc(cx,cy,R+13,Math.PI/2-.3-9*.265,Math.PI/2+.3+9*.265,true);x.stroke()}
+  x.beginPath();x.arc(cx,cy,R-8,0,7);x.fillStyle=ap?'#FFF8E1':'#F1F3F0';x.fill();x.lineWidth=3;x.strokeStyle=oro;x.stroke();x.restore();
+  t('NOTA',cx,cy-36,'600 18px '+B,'#55615B','center');t(coma(nota()),cx,cy+20,(nota()>=10?'700 46px ':'700 56px ')+N,'#17201C','center');t(ap?'APTO':'TODAVÍA NO APTO',cx,cy+R+54,'700 27px '+D,ap?'#8A6A0A':'#8A1A0A','center');
+  t(ap?'Sabe elegir, preparar, aplicar':'Hace falta un 5.',cx,cy+R+78,'500 16px '+B,'#55615B','center');t(ap?'y corregir un acabado':'Se puede repetir',cx,cy+R+97,'500 16px '+B,'#55615B','center')}
+ const En=[G.P.enc.A,G.P.enc.B,G.P.enc.C];t('Sus tres encargos',50,474,'600 24px '+B);En.forEach((E,i)=>{const X=50+i*530,w=500,h=350,Y=490;x.fillStyle='#E6E1D5';x.fillRect(X,Y,w,h);const im=ims[i];if(im){const k=Math.max(w/im.width,h/im.height),sw=w/k,sh=h/k;x.drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,X,Y,w,h)}else t(E.m,X+w/2,Y+h/2,'600 26px '+B,'#55615B','center');x.strokeStyle='#B9C2BD';x.lineWidth=1.5;x.strokeRect(X,Y,w,h);t(`${i+1} · ${E.m}`,X,Y+h+32,'600 23px '+B);t(E.k==='A'?`${matDe(E)} · ${E.ext?'lasur para exterior':'lasur para interior'}`:E.k==='B'?`${matDe(E)} · ${PB[E.ok].charAt(0).toLowerCase()+PB[E.ok].slice(1)}`:`DM · lacado en ${E.cn}, ${BRN[E.br]}`,X,Y+h+60,'500 19px '+B,'#55615B')});
+ {const q=KF.map(k=>[k,ptsF(k)/maxF(k)]).sort((a,b)=>a[1]-b[1]).filter(a=>a[1]<1).slice(0,2);t('Para repasar',50,960,'600 20px '+B);t(q.length?q.map(a=>NOMF[a[0]]+' ('+APART[a[0]]+')').join(' · '):'Nada: todo correcto a la primera',50,990,'500 19px '+B,'#55615B');t(`50 cuestiones de 0,2 puntos. Ayudas usadas: ${Object.keys(G.a).length}. Cuenta la primera respuesta.`,50,1018,'500 18px '+B,'#55615B')}
+ {const L=G.hist||[],V=L.slice(-3),R0=1634,y0=960;t('Intentos terminados en este navegador',1000,y0,'600 20px '+B);[['N.º',1060],['Fecha',1180],['Nota',1290],['Min',1370]].forEach(h=>t(h[0],h[1],y0+30,'600 18px '+B,'#55615B','right'));V.forEach((r,i)=>{const y2=y0+58+i*28,ac=r.v===G.vez,f=(ac?'700 ':'500 ')+'19px '+B,fn=(ac?'700 ':'600 ')+'19px '+N;t(String(r.v),1060,y2,f,'#17201C','right');t(r.f,1180,y2,f,'#17201C','right');t(coma(r.n),1290,y2,fn,'#17201C','right');t(String(r.m),1370,y2,f,'#17201C','right')});if(L.length>3)t(`Últimos 3 de ${L.length}`,1430,y0+58,'500 17px '+B,'#55615B')}
+ t('Código de comprobación: ',50,1174,'500 17px '+B,'#55615B');t(cod,250,1174,'600 17px '+N);t('Juego creado por Gustavo Hernández Sánchez',1634,1174,'500 17px '+B,'#55615B','right');return C}
+function wrap(x,s,w,f){x.font=f;const r=[''];String(s).split(' ').forEach(p=>{const k=r.length-1,c=r[k]?r[k]+' '+p:p;if(x.measureText(c).width>w&&r[k])r.push(p);else r[k]=c});return r.slice(0,4)}
+function pdfDesde(u){const bin=atob(u.split(',')[1]),img=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)img[i]=bin.charCodeAt(i);const enc=s=>new TextEncoder().encode(s),tz=[];let pos=0;const off=[],add=b=>{tz.push(b);pos+=b.length};add(enc('%PDF-1.4\n'));const obj=(n,s)=>{off[n]=pos;add(enc(`${n} 0 obj\n${s}\nendobj\n`))};obj(1,'<< /Type /Catalog /Pages 2 0 R >>');obj(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');obj(3,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] /Resources << /XObject << /I 4 0 R >> >> /Contents 5 0 R >>');off[4]=pos;add(enc(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width 1684 /Height 1190 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${img.length} >>\nstream\n`));add(img);add(enc('\nendstream\nendobj\n'));const c='q 842 0 0 595 0 0 cm /I Do Q';obj(5,`<< /Length ${c.length} >>\nstream\n${c}\nendstream`);const xr=pos;let tb='xref\n0 6\n0000000000 65535 f \n';for(let i=1;i<=5;i++)tb+=String(off[i]).padStart(10,'0')+' 00000 n \n';add(enc(tb+`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF\n`));const out=new Uint8Array(pos);let k=0;tz.forEach(t=>{out.set(t,k);k+=t.length});return out}
+async function descargar(){const data=pdfDesde(G.cert.img),nom='Acabados_'+normal(G.nombre).toLowerCase().replace(/(^| )\w/g,c=>c.toUpperCase()).replace(/ /g,'_')+'.pdf',dl=await dlP;if(dl){try{await dl.save({filename:nom,data:new Blob([data],{type:'application/pdf'})});G.msg=['Certificado guardado. Súbelo a la tarea de Classroom.','bien'];pinta()}catch(e){if(e&&e.code!=='declined'){G.msg=['No se ha podido descargar aquí. Haz una captura del certificado y súbela a Classroom.','mal'];pinta()}}}else{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/pdf'}));a.download=nom;document.body.appendChild(a);a.click();a.remove();G.msg=['Certificado guardado. Súbelo a la tarea de Classroom.','bien'];pinta()}}
+async function compCert(n,c){const m=/^(\d+)((?:-\d+){6})-(\d+)-(\d+)-(\d+)-(\d+)-(\d{12})-([0-9A-F]{8})$/.exec(String(c).trim().toUpperCase());if(!m||!n.trim())return {ok:false};const datos=c.trim().toUpperCase().split('-').slice(0,-1).join('-');if(await firma(n,datos)!==m[8])return {ok:false};
+ const fe=m[7];return {ok:true,nota:coma(m[1]/100),pt:m[2].slice(1).split('-').map(Number),ay:+m[3],int:+m[4],vez:+m[5],min:m[6]+' min',f:`${fe.slice(6,8)}/${fe.slice(4,6)}/${fe.slice(0,4)} ${fe.slice(8,10)}:${fe.slice(10)}h`}}
+
+/* ---------- guardar y continuar la partida, también en otro ordenador ---------- */
+const b64=s=>btoa(unescape(encodeURIComponent(s))),d64=s=>decodeURIComponent(escape(atob(s)));
+async function partidaTxt(){const rec=Object.assign({},G.rec);delete rec.foto;const o={v:1,n:G.nombre,i:G.intento,z:G.vez,fa:G.fase,ip:G.ip,q:G.q,a:G.a,nf:G.nf,el:Date.now()-G.t0,ins:G.ins,rec},j=JSON.stringify(o);return b64(j)+'.'+(await sha(SECRETO+'|partida|'+normal(o.n)+'|'+j)).slice(0,16)}
+const claveP=n=>'partida-'+JUEGO+':'+normal(n);
+function toast(t){const d=document.createElement('div');d.className='fant';d.style.cssText='left:50%;top:14px;transform:translateX(-50%);max-width:90vw';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),6000)}
+let tAuto=0;function autoGuarda(){if(REV||!G.nombre)return;clearTimeout(tAuto);tAuto=setTimeout(async()=>{try{if(ORDEN.includes(G.fase))localStorage.setItem(claveP(G.nombre),await partidaTxt());else if(G.fase==='fin')localStorage.removeItem(claveP(G.nombre))}catch(e){}},300)}
+function barraG(f){if(ORDEN.includes(f))autoGuarda();return ORDEN.includes(f)&&!REV?`<div class="fila" style="border:2px solid #c8891e;background:#fff6e0;color:#3a2a10;border-radius:8px;padding:8px 12px;margin:0 0 12px;gap:8px 12px;align-items:center;justify-content:space-between;font-size:15px;line-height:1.35"><span style="flex:1;min-width:200px">💾 <b>La partida se guarda sola en este ordenador.</b> ¿Vas a seguir en otro? Guárdala en un archivo.</span><button style="padding:7px 14px;white-space:nowrap;background:#c8891e;color:#fff;border:0;border-radius:6px;font-weight:700;font-size:15px" data-a="gguarda">💾 Guardar en un archivo</button></div>`:''}
+async function guardaArchivo(){const t=await partidaTxt(),nom='Partida_Acabados_'+normal(G.nombre).toLowerCase().replace(/ /g,'_')+'.txt',blob=new Blob([t],{type:'text/plain'}),dl=await dlP;try{if(dl)await dl.save({filename:nom,data:blob});else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nom;document.body.appendChild(a);a.click();a.remove()}toast('Partida guardada en '+nom+'. Llévate el archivo para continuar en otro ordenador.')}catch(e){}}
+async function cargaPartida(txt){try{const[b,fi]=txt.trim().split('.'),j=d64(b),o=JSON.parse(j);if((await sha(SECRETO+'|partida|'+normal(o.n)+'|'+j)).slice(0,16)!==fi)throw 0;
+ G=nuevo();G.nombre=o.n;G.intento=o.i;G.vez=o.z;genera();G.ip=o.ip;G.q=o.q||{};G.a=o.a||{};G.nf=o.nf||{};G.t0=Date.now()-o.el;G.ins=o.ins||{};G.rec=o.rec||{};G.fase=o.fa;pinta();toast('Partida recuperada.');return true}catch(e){G=nuevo();G.msg=['Eso no es una partida válida de este juego.','mal'];pinta();return false}}
+
+/* ---------- profesorado: clave, guía, certificados, revisión y centro ---------- */
+const PFH='8f63732a48bea89838cc14135f3007c26eabe930788c8a8ac85c3e339ec542cd',PFURL='https://ghersan935-creator.github.io/Escuadradora/acabados.html';
+let PFOK=false,PFT='guia',PFMAL=false,PFC='';try{PFOK=localStorage.getItem('prof-'+JUEGO)===PFH}catch(e){}
+const pfEsc=esc;
+function pfGuia(){const li=a=>'<ol style="margin:6px 0 14px;padding-left:22px;line-height:1.5">'+a.map(x=>'<li>'+x+'</li>').join('')+'</ol>',h=t=>`<h3 style="margin:16px 0 4px;font:700 19px var(--f-disp);color:var(--am)">${t}</h3>`,cu=centro()?PFURL+'?c='+encodeURIComponent(centro()):PFURL;
+ return `<div style="border:2px solid #c8891e;background:#fff6e0;color:#3a2a10;border-radius:8px;padding:10px 14px;margin:0 0 6px;line-height:1.5"><b style="font-size:17px">Enlaces: cuál dar al alumnado y cuál es el suyo</b><br><b>Para el alumnado:</b> <span style="font-family:monospace;word-break:break-all">${pfEsc(cu)}</span><br><b>Para usted:</b> ese mismo enlace terminado en <span style="font-family:monospace">#profesor</span>, más la clave.<br>No comparta con el alumnado ni <span style="font-family:monospace">#profesor</span> ni la clave.</div>
+${h('Qué es y para quién')}<p class="ins">Un juego de una sola página sobre <b>acabados de la madera</b> para 1.º de carpintería y mueble (Fabricación y Prototipos). El alumno recibe tres encargos y los lleva hasta la entrega. Evalúa como un examen y enseña a la vez: cada fallo explica el porqué y señala el apartado del documento de estudio.</p>
+${h('Qué aprende el alumno')}${li(['Elegir el producto según la madera, el uso y lo que pide el cliente.','Leer una ficha técnica.','Preparar la superficie: granos, masilla, repelo, humedad y tinte.','Calcular superficie, litros, gramos, catalizador y horas.','Reconocer y elegir los sistemas de aplicación: a mano, aerográfica, HVLP, airless, airmix y de fábrica.','Conocer la pistola de vaso, limpiarla y usar la cabina.','Trabajar con airless sin riesgo de inyección.','El proceso de lacado y el de alto brillo, con sus lijas y pulimentos.','Reconocer nueve defectos, su causa y su arreglo.'])}
+${h('Fases')}<table>${KF.map((k,i)=>`<tr><td><b>${i+1} · ${NOMF[k]}</b></td><td>${NUMC[k]} cuestiones</td><td class="n">${coma(maxF(k),1)} puntos</td></tr>`).join('')}</table>
+${h('Cómo se puntúa')}<p class="ins">50 cuestiones de 0,2 puntos: todo bien, 10; la mitad, 5; todo mal, 0. <b>Cuenta la primera respuesta.</b> En las cuestiones con varias partes (unir, ordenar o dos cálculos) cuenta la proporción acertada a la primera. Después hay que corregir para seguir, pero ya no suma. Pedir ayuda deja la cuestión en la mitad. Cerrar la página y volver no borra un fallo. Es apto desde el 5, sin mínimos por fase.</p>
+<p class="ins">Como en cualquier examen de elegir respuesta, quien conteste al azar acertará algunas: con cuatro opciones, una de cada cuatro.</p>
+${h('Por qué no sirve copiar')}<p class="ins">Los encargos (6 con lasur, 6 transparentes y 6 lacados) rotan entre intentos. Cambian también las medidas, las fichas, las preguntas de cada banco, los defectos y el orden de las opciones.</p>
+${h('Cómo usarlo en clase')}<p class="ins">Alrededor de una hora la primera vez. Conviene haber dado la presentación y estudiado el documento. Al terminar, el alumno entrega el certificado PDF y usted lo comprueba en «Comprobar certificados». Si lo usa como examen, decida antes cuántos intentos valen: el número de intento sale en el certificado.</p>
+${h('Criterios aplicados')}${li(['En el taller se usa lasur al agua para interior, con brocha y rodillo.','La madera se barniza; para darle color, tinte como primera mano. El DM se laca o se pinta.','Granos: coníferas 120-150; frondosas densas 150-180; entre manos 240-280 (mate, poro abierto) o 280-360 (satinado fino); 400-600 antes de la laca en alto brillo.','Pulido: 1200-1500, 2000 y, si hace falta, 3000; pulimento de corte con lana y abrillantador con espuma.','Lacado sobre DM, con piezas de haya o tulipier.','Humedad de la madera entre el 8 y el 14 %. Cabina de 18 a 22 ºC.'])}
+${h('Limitaciones')}<p class="ins">No mide la mano del alumno al lijar o barnizar, solo sus decisiones. No hay servidor: las partidas y el número de intento se guardan en el navegador de cada alumno y se reinician al cambiar de equipo. El código del certificado detecta cambios en el nombre o en la nota, pero el archivo del juego es público: si cuenta para la evaluación, no debería ser la única prueba.</p>
+${h('Autoría y uso')}<p class="ins">${AUTORIA}</p>`}
+function pfCentro(){const u=PFC?PFURL+'?c='+encodeURIComponent(PFC):'';return `<p class="ins">Escriba el nombre de su centro. Obtendrá un enlace para su alumnado: con él, el <b>certificado</b> muestra su centro en lugar del IES Virgen de la Esperanza. La autoría del juego no cambia.</p><label class="et">Nombre del centro</label><div class="fila"><input id="pfc" class="txt" maxlength="60" value="${pfEsc(PFC)}" placeholder="Por ejemplo: IES Sierra Luna" style="flex:1;margin:0"><button class="pri" data-a="pfcen">Crear enlace</button></div>${u?`<p class="ins" style="margin-top:12px">Enlace para su alumnado:</p><p style="word-break:break-all;padding:8px 10px;border:1px solid var(--am);font-family:monospace">${pfEsc(u)}</p><div class="fila"><button class="sec" data-a="pfcop">Copiar enlace</button><a class="sec" href="${pfEsc(u)}" target="_blank" rel="noopener" style="padding:6px 10px">Abrir</a></div>`:''}`}
+function pProfCert(){const r=G.prof.r;let t=`<p class="ins">Escriba el nombre tal como aparece en el certificado y su código de comprobación.</p><label class="et" for="pn">Nombre y apellidos</label><input class="txt" id="pn" value="${pfEsc(G.prof.n)}"><label class="et" for="pc">Código</label><input class="txt" id="pc" value="${pfEsc(G.prof.c)}" style="max-width:640px"><div class="fila"><button class="pri" data-a="compC">Comprobar</button></div>`;
+ if(r&&r.ok){const E=encargos(normal(G.prof.n),r.int,r.vez);
+  t+=`<div class="res2" style="color:var(--ve)">Certificado válido</div><table><tr><td>Fecha</td><td class="n">${r.f}</td></tr><tr><td><b>Nota</b></td><td class="n"><b>${r.nota}</b></td></tr>${KF.map((k,i)=>`<tr><td>${NOMF[k]}</td><td class="n">${coma(r.pt[i]/100)} de ${coma(maxF(k))}</td></tr>`).join('')}<tr><td>Ayudas usadas</td><td class="n">${r.ay}</td></tr><tr><td>Intento</td><td class="n">${r.vez}</td></tr><tr><td>Tiempo</td><td class="n">${r.min}</td></tr></table><div class="banda">Encargos de este alumno</div><table>${[E.A,E.B,E.C].map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.m)} · ${n1(x.sup)} m²</td></tr>`).join('')}</table>`}
+ else if(r)t+=`<div class="res2" style="color:var(--ro)">El nombre y el código no coinciden.</div>`;return t}
+function pProf(){if(!PFOK)return `<h2>Acceso del profesorado</h2><p class="ins">Escriba la clave que le ha facilitado el autor.</p><label class="et">Clave</label><div class="fila"><input id="pfk" class="txt" type="password" autocomplete="off" style="flex:1;margin:0"><button class="pri" data-a="pfent">Entrar</button></div>${PFMAL?'<div class="msg mal" style="margin-top:8px">La clave no es correcta.</div>':''}`;
+ const tb=(v,t)=>`<button class="sec" data-a="pftab" data-v="${v}" style="padding:5px 10px${PFT===v?';border-color:var(--am);color:var(--am)':''}">${t}</button>`;
+ return `<h2>Página del profesorado</h2><div class="fila" style="margin:0 0 12px">${tb('guia','Guía')}${tb('cert','Comprobar certificados')}${tb('cen','Mi centro')}<button class="sec" data-a="pfrev" style="padding:5px 10px">Revisar el juego</button><button class="sec" data-a="pfsal" style="padding:5px 10px;margin-left:auto">Cerrar sesión de profesor</button></div>${PFT==='cert'?pProfCert():PFT==='cen'?pfCentro():pfGuia()}`}
+async function pfEntra(){const k=$('#pfk');if(!k)return;const h=await sha('IESVE-prof|'+k.value.trim());if(h===PFH){PFOK=true;PFMAL=false;try{localStorage.setItem('prof-'+JUEGO,PFH)}catch(e){}}else PFMAL=true;pinta()}
+/* revisión del profesor: saltar entre fases y resolver pasos sin jugar */
+function revBarra(){const b=(f,t)=>`<button class="sec" data-a="revF" data-v="${f}" style="padding:4px 8px${G.fase===f?';border-color:var(--am);color:var(--am)':''}">${t}</button>`;return `<div class="fila" style="border:2px dashed var(--am);padding:6px;margin:0 0 10px"><b style="color:var(--am)">Revisión del profesor</b>${ORDEN.map(f=>b(f,FASES.find(x=>x[0]===f)[1])).join('')}${ORDEN.includes(G.fase)?'<button class="sec" data-a="revRes" style="padding:4px 8px">Resolver este paso</button>':''}<button class="sec" data-a="revFin" style="padding:4px 8px">Certificado</button><button class="sec" data-a="revSal" style="padding:4px 8px">Salir</button></div>`}
+function revEmpieza(){G=nuevo();G.nombre='Revisión del profesor';G.intento=1+Math.floor(Math.random()*999999);G.vez=1+Math.floor(Math.random()*10);G.t0=Date.now();genera();for(const f of ORDEN){G.ip[f]=0}G.fase='prod';G.ins={}}
+function resolver(){const p=paso(),st=G.st;if(!p||st.hecho)return;if(p.t==='demo'||p.t==='finfase')return siguiente();
+ if(p.t==='elige')return compElige(p.sol);if(p.t==='num'){st.ok={};p.campos.forEach(c=>st.ok[c.id]=true);return hecho(p.exp)}
+ if(p.t==='multi'){st.v={};p.items.forEach((it,i)=>st.v[i]=it.sol);return compMulti()}
+ if(p.t==='orden'){st.o=[...p.items].sort((a,b)=>p.val(a)-p.val(b));return compOrden()}
+}
+
+/* ---------- eventos ---------- */
+document.addEventListener('click',async e=>{ const el=e.target.closest('[data-a]');if(!el||el.disabled)return;const a=el.dataset.a,v=el.dataset.v;
+ if(a==='empezar'){const n=$('#nom').value;if(n.trim().split(/\s+/).length<2){G.msg=['Escribe tu nombre y al menos un apellido.','mal'];pinta();return}empieza(n)}
+ else if(a==='gcont'){const n=($('#nom').value||'').trim();let t=null;try{t=n?localStorage.getItem(claveP(n)):null}catch(_){}if(t)cargaPartida(t);else $('#fpar').click()}
+ else if(a==='gguarda')guardaArchivo();
+ else if(a==='sig')siguiente();
+ else if(a==='insX'){G.ins[G.fase]=true;autoGuarda();pinta()}
+ else if(a==='insO'){e.preventDefault();G.ins[G.fase]=false;pinta()}
+ else if(a==='op')compElige(+v);
+ else if(a==='mcomp')compMulti();
+ else if(a==='ocomp')compOrden();
+ else if(a==='oup'||a==='odn'){const o=G.st.o,i=+v,j=a==='oup'?i-1:i+1;[o[i],o[j]]=[o[j],o[i]];G.msg=null;G.st.sitio=null;pinta()}
+ else if(a==='ayuda')usarAyuda();
+ else if(a==='zoom')zoom(+v);
+ else if(a==='t3p'){if(T3.vista&&T3.vista.cfg.presets)T3.vista.ir(T3.vista.cfg.presets[v])}
+ else if(a==='desc')descargar();
+ else if(a==='otra'){REV=false;G=nuevo();pinta()}
+ else if(a==='pfent')pfEntra();
+ else if(!PFOK){}
+ else if(a==='pftab'){PFT=v;pinta()}
+ else if(a==='compC'){const n=$('#pn').value,c=$('#pc').value;G.prof={n,c,r:await compCert(n,c)};pinta()}
+ else if(a==='pfsal'){PFOK=false;REV=false;try{localStorage.removeItem('prof-'+JUEGO)}catch(e){}G=nuevo();G.fase='prof';G.prof={n:'',c:'',r:null};pinta()}
+ else if(a==='pfrev'){REV=true;revEmpieza();pinta()}
+ else if(a==='pfcen'){PFC=($('#pfc').value||'').replace(/[<>&"'`]/g,'').replace(/\s+/g,' ').trim();pinta()}
+ else if(a==='pfcop'){try{navigator.clipboard.writeText(PFURL+'?c='+encodeURIComponent(PFC));el.textContent='Copiado'}catch(e){}}
+ else if(REV&&a==='revF'){G.fase=v;G.ip[v]=0;G.st={};G.msg=null;pinta()}
+ else if(REV&&a==='revRes')resolver();
+ else if(REV&&a==='revFin'){G.fase='fin';emitir();pinta()}
+ else if(REV&&a==='revSal'){REV=false;G=nuevo();G.fase='prof';G.prof={n:'',c:'',r:null};pinta()}});
+document.addEventListener('keydown',e=>{const t=e.target;if(e.key!=='Enter')return;if(t.dataset&&t.dataset.nf){e.preventDefault();compNum(t.dataset.nf,t.value)}else if(t.id==='pfk')pfEntra();else if(t.id==='nom'){const b=$('[data-a="empezar"]');if(b)b.click()}else if(t.id==='pfc'){const b=$('[data-a="pfcen"]');if(b)b.click()}});
+document.addEventListener('change',e=>{const t=e.target;if(!t.isConnected)return;if(t.dataset.nf)compNum(t.dataset.nf,t.value);else if(t.dataset.mi!==undefined){G.st.v[t.dataset.mi]=t.value;G.st.mal&&(G.st.mal[t.dataset.mi]=false);t.className=''}});
+$('#fpar').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(f)cargaPartida(await f.text())});
+/* zoom y desplazamiento del dibujo plano; pulsar el plano del taller */
+(()=>{const h=$('#hoja');let pan=null;h.addEventListener('wheel',e=>{if(!$('#hoja > svg'))return;e.preventDefault();const r=h.getBoundingClientRect();zoom(e.deltaY<0?1:-1,(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height)},{passive:false});
+ h.addEventListener('pointerdown',e=>{if(!$('#hoja > svg'))return;pan={x:e.clientX,y:e.clientY,mov:false,vb:G.vb?[...G.vb]:null}});
+ h.addEventListener('pointermove',e=>{if(!pan||!pan.vb)return;const d=Math.hypot(e.clientX-pan.x,e.clientY-pan.y);if(d>6)pan.mov=true;if(!pan.mov)return;const r=h.getBoundingClientRect(),v=pan.vb;G.vb=[Math.max(0,Math.min(VW-v[2],v[0]-(e.clientX-pan.x)*v[2]/r.width)),Math.max(0,Math.min(VH-v[3],v[1]-(e.clientY-pan.y)*v[3]/r.height)),v[2],v[3]];aplicaVb()});
+ h.addEventListener('pointerup',e=>{pan=null})})();
+G=nuevo();pinta();
+function vistaProfesor(){if(location.hash==='#profesor'&&(G.fase==='inicio'||G.fase==='prof')){G.fase='prof';G.prof={n:'',c:'',r:null};pinta()}}
+addEventListener('hashchange',vistaProfesor);vistaProfesor();
+
+
+</script>
+</body>
+</html>
